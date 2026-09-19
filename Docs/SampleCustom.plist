@@ -1985,6 +1985,8 @@
 			<integer>1</integer>
 			<key>PointerSpeedMul</key>
 			<integer>1</integer>
+			<key>SimpleTextInputEx</key>
+			<string>Disabled</string>
 		</dict>
 		<key>Audio</key>
 		<dict>
