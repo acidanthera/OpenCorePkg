@@ -14,10 +14,6 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 
 #include <Library/OcMainLib.h>
 
-#include <Guid/OcVariable.h>
-#include <Guid/GlobalVariable.h>
-#include <Guid/AppleVariable.h>
-
 #include <Library/BaseLib.h>
 #include <Library/DebugLib.h>
 #include <Library/DevicePathLib.h>
@@ -40,12 +36,19 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 #include <Library/OcHashServicesLib.h>
 #include <Library/OcMiscLib.h>
 #include <Library/OcSmcLib.h>
+#include <Library/OcSimpleTextInputLib.h>
 #include <Library/OcOSInfoLib.h>
 #include <Library/OcVariableLib.h>
 #include <Library/PrintLib.h>
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiLib.h>
 #include <Library/UefiRuntimeServicesTableLib.h>
+
+#include <Guid/OcVariable.h>
+#include <Guid/GlobalVariable.h>
+#include <Guid/AppleVariable.h>
+
+#include <Protocol/AppleEvent.h>
 
 STATIC
 VOID
@@ -112,6 +115,9 @@ OcLoadUefiInputSupport (
   OC_INPUT_POINTER_MODE  PointerMode;
   OC_INPUT_KEY_MODE      KeyMode;
   CONST CHAR8            *KeySupportStr;
+  CONST CHAR8            *InExStr;
+  BOOLEAN                InstallInEx;
+  BOOLEAN                OverrideInEx;
 
   ExitBs = FALSE;
 
@@ -173,6 +179,20 @@ OcLoadUefiInputSupport (
         ExitBs = TRUE;
       }
     }
+  }
+
+  InExStr = OC_BLOB_GET (&Config->Uefi.AppleInput.SimpleTextInputEx);
+
+  InstallInEx = AsciiStrCmp (InExStr, "Install") == 0;
+  if (!InstallInEx) {
+    OverrideInEx = AsciiStrCmp (InExStr, "Override") == 0;
+    InstallInEx  = OverrideInEx;
+  } else {
+    OverrideInEx = FALSE;
+  }
+
+  if (InstallInEx && (OcSimpleTextInputExInstallProtocol (OverrideInEx) == NULL)) {
+    DEBUG ((DEBUG_INFO, "OC: Failed to install simple text input ex (%d)\n", OverrideInEx));
   }
 
   if (ExitBs) {

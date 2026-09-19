@@ -150,6 +150,7 @@ CheckUefiAppleInput (
 {
   UINT32       ErrorCount;
   CONST CHAR8  *AppleEvent;
+  CONST CHAR8  *InEx;
 
   ErrorCount = 0;
 
@@ -159,6 +160,15 @@ CheckUefiAppleInput (
      && (AsciiStrCmp (AppleEvent, "OEM") != 0))
   {
     DEBUG ((DEBUG_WARN, "UEFI->AppleInput->AppleEvent is illegal (Can only be Auto, Builtin, OEM)!\n"));
+    ++ErrorCount;
+  }
+
+  InEx = OC_BLOB_GET (&Config->Uefi.AppleInput.SimpleTextInputEx);
+  if (  (AsciiStrCmp (InEx, "Disabled") != 0)
+     && (AsciiStrCmp (InEx, "Install") != 0)
+     && (AsciiStrCmp (InEx, "Override") != 0))
+  {
+    DEBUG ((DEBUG_WARN, "UEFI->AppleInput->SimpleTextInputEx is illegal (Can only be Disabled, Install, Override)!\n"));
     ++ErrorCount;
   }
 

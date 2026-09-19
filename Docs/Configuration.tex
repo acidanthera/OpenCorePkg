@@ -4165,7 +4165,7 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{OCAE} --- OcAppleEventLib
   \item \texttt{OCAK} --- OcAppleKernelLib
   \item \texttt{OCAU} --- OcAudioLib
-  \item \texttt{OCA} ---- OcAcpiLib
+  \item \texttt{OCA} --- OcAcpiLib
   \item \texttt{OCBP} --- OcAppleBootPolicyLib
   \item \texttt{OCB} --- OcBootManagementLib
   \item \texttt{OCLBT} --- OcBlitLib
@@ -4200,6 +4200,7 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{OCSMC} --- OcSmcLib
   \item \texttt{OCST} --- OcStorageLib
   \item \texttt{OCS} --- OcSerializedLib
+  \item \texttt{OCSTI} --- OcSimpleTextInputLib
   \item \texttt{OCTPL} --- OcTemplateLib
   \item \texttt{OCUC} --- OcUnicodeCollationLib
   \item \texttt{OCUT} --- OcAppleUserInterfaceThemeLib
@@ -8204,6 +8205,23 @@ OpenCore is installed, in order for the \texttt{Launchd.command} script to work 
   \emph{Note}: The recommended value for this option is \texttt{1}. This value may
   optionally be modified in combination with \texttt{PointerSpeedDiv}, according to user
   preference, to achieve customised mouse movement scaling.
+
+\item
+  \texttt{SimpleTextInputEx}\\
+  \textbf{Type}: \texttt{plist\ string}\\
+  \textbf{Failsafe}: \texttt{Disabled}\\
+  \textbf{Description}: Determine whether the OpenCore builtin or the OEM SimpleTextInputEx protocol is used.
+
+  Useful on Macs for making related features work, such as the \texttt{edit} command in the Shell.
+
+  \emph{Note}: Some Macs may experience input delay if \texttt{DirectGopRendering} is disabled.
+
+  \begin{itemize}
+  \tightlist
+  \item \texttt{Disabled} --- Do nothing.
+  \item \texttt{Install} --- Try to install OpenCore's builtin implementation, if no vendor one.
+  \item \texttt{Override} --- Uninstall all \texttt{SimpleTextInputEx} instances and try to install OpenCore's builtin implementation.
+  \end{itemize}
 
 \end{enumerate}
 
