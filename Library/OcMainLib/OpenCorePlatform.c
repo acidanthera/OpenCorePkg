@@ -33,7 +33,59 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 
 #include <Guid/AppleVariable.h>
 
+typedef struct {
+  CONST CHAR8    *Family;
+  UINTN          MinGeneration;
+} OC_COLORFUL_MODEL_FAMILY;
+
 STATIC CHAR8  mCurrentSmbiosProductName[OC_OEM_NAME_MAX];
+
+STATIC CONST UINT8  mDeviceColorsSilver[OC_DEVICE_COLORS_SIZE] = APPLE_DEVICE_COLORS_SILVER;
+STATIC CONST UINT8  mDeviceColorsRack[OC_DEVICE_COLORS_SIZE]   = APPLE_DEVICE_COLORS_RACK;
+
+STATIC CONST OC_COLORFUL_MODEL_FAMILY  mColorfulModelFamilies[] = {
+  { "MacBook",    8  },
+  { "MacBookAir", 8  },
+  { "MacBookPro", 13 },
+  { "MacPro",     7  }
+};
+
+STATIC
+BOOLEAN
+OcPlatformHasColorfulEnclosure (
+  IN CONST CHAR8  *Model
+  )
+{
+  EFI_STATUS  Status;
+  UINTN       Index;
+  UINTN       FamilyLength;
+  UINTN       Generation;
+  CHAR8       *EndPointer;
+
+  if (Model == NULL) {
+    return FALSE;
+  }
+
+  for (Index = 0; Index < ARRAY_SIZE (mColorfulModelFamilies); ++Index) {
+    FamilyLength = AsciiStrLen (mColorfulModelFamilies[Index].Family);
+    if (AsciiStrnCmp (Model, mColorfulModelFamilies[Index].Family, FamilyLength) != 0) {
+      continue;
+    }
+
+    if ((Model[FamilyLength] < '0') || (Model[FamilyLength] > '9')) {
+      continue;
+    }
+
+    Status = AsciiStrDecimalToUintnS (Model + FamilyLength, &EndPointer, &Generation);
+    if (RETURN_ERROR (Status) || (*EndPointer != ',')) {
+      return FALSE;
+    }
+
+    return Generation >= mColorfulModelFamilies[Index].MinGeneration;
+  }
+
+  return FALSE;
+}
 
 STATIC
 VOID
@@ -48,6 +100,8 @@ OcPlatformUpdateDataHub (
   EFI_GUID               Uuid;
   UINT64                 StartupPowerEvents;
   UINT64                 InitialTSC;
+  CONST CHAR8            *ChassisType;
+  CONST UINT8            *DeviceColors;
   EFI_DATA_HUB_PROTOCOL  *DataHub;
 
   DataHub = OcDataHubInstallProtocol (FALSE);
@@ -57,6 +111,7 @@ OcPlatformUpdateDataHub (
   }
 
   ZeroMem (&Data, sizeof (Data));
+  DeviceColors = Config->PlatformInfo.Generic.DeviceColors;
 
   if (MacInfo == NULL) {
     //
@@ -82,7 +137,16 @@ OcPlatformUpdateDataHub (
       Data.BoardProduct = OC_BLOB_GET (&Config->PlatformInfo.DataHub.BoardProduct);
     }
 
-    Data.BoardRevision      = &Config->PlatformInfo.DataHub.BoardRevision[0];
+    Data.BoardRevision = &Config->PlatformInfo.DataHub.BoardRevision[0];
+
+    if (OC_BLOB_GET (&Config->PlatformInfo.DataHub.ChassisType)[0] != '\0') {
+      Data.ChassisType = OC_BLOB_GET (&Config->PlatformInfo.DataHub.ChassisType);
+    }
+
+    if ((DeviceColors[0] != 0) || (DeviceColors[1] != 0) || (DeviceColors[2] != 0)) {
+      Data.DeviceColors = DeviceColors;
+    }
+
     Data.StartupPowerEvents = &Config->PlatformInfo.DataHub.StartupPowerEvents;
     Data.InitialTSC         = &Config->PlatformInfo.DataHub.InitialTSC;
 
@@ -154,6 +218,23 @@ OcPlatformUpdateDataHub (
     InitialTSC                = 0;
     Data.InitialTSC           = &InitialTSC;
     Data.DevicePathsSupported = &MacInfo->DataHub.DevicePathsSupported[0];
+
+    ChassisType = OC_BLOB_GET (&Config->PlatformInfo.Generic.ChassisType);
+    if (ChassisType[0] != '\0') {
+      Data.ChassisType = ChassisType;
+    } else if (AsciiStrCmp (Data.SystemProductName, "MacPro7,1") == 0) {
+      Data.ChassisType = OC_CHASSIS_TYPE_TOWER;
+    }
+
+    if ((DeviceColors[0] != 0) || (DeviceColors[1] != 0) || (DeviceColors[2] != 0)) {
+      Data.DeviceColors = DeviceColors;
+    } else if (OcPlatformHasColorfulEnclosure (Data.SystemProductName)) {
+      if ((Data.ChassisType != NULL) && (AsciiStrCmp (Data.ChassisType, OC_CHASSIS_TYPE_RACK) == 0)) {
+        Data.DeviceColors = mDeviceColorsRack;
+      } else {
+        Data.DeviceColors = mDeviceColorsSilver;
+      }
+    }
 
     Data.SmcRevision = &MacInfo->DataHub.SmcRevision[0];
     Data.SmcBranch   = &MacInfo->DataHub.SmcBranch[0];

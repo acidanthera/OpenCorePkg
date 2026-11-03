@@ -12,7 +12,11 @@
   WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 **/
 
+#include <Library/OcDataHubLib.h>
+#include <Library/OcStringLib.h>
 #include <Library/OcConfigurationLib.h>
+
+#define OC_SYSTEM_PRODUCT_NAME_STRING_SEPARATOR  '@'
 
 OC_STRUCTORS (OC_ACPI_ADD_ENTRY, ())
 OC_ARRAY_STRUCTORS (OC_ACPI_ADD_ARRAY)
@@ -577,6 +581,7 @@ OC_SCHEMA
   OC_SCHEMA_INTEGER_IN ("ARTFrequency",         OC_GLOBAL_CONFIG, PlatformInfo.DataHub.ARTFrequency),
   OC_SCHEMA_STRING_IN ("BoardProduct",          OC_GLOBAL_CONFIG, PlatformInfo.DataHub.BoardProduct),
   OC_SCHEMA_DATAF_IN ("BoardRevision",          OC_GLOBAL_CONFIG, PlatformInfo.DataHub.BoardRevision),
+  OC_SCHEMA_STRING_IN ("ChassisType",           OC_GLOBAL_CONFIG, PlatformInfo.DataHub.ChassisType),
   OC_SCHEMA_INTEGER_IN ("DevicePathsSupported", OC_GLOBAL_CONFIG, PlatformInfo.DataHub.DevicePathsSupported),
   OC_SCHEMA_INTEGER_IN ("FSBFrequency",         OC_GLOBAL_CONFIG, PlatformInfo.DataHub.FSBFrequency),
   OC_SCHEMA_INTEGER_IN ("InitialTSC",           OC_GLOBAL_CONFIG, PlatformInfo.DataHub.InitialTSC),
@@ -594,6 +599,7 @@ STATIC
 OC_SCHEMA
   mPlatformConfigurationGenericSchema[] = {
   OC_SCHEMA_BOOLEAN_IN ("AdviseFeatures",    OC_GLOBAL_CONFIG, PlatformInfo.Generic.AdviseFeatures),
+  OC_SCHEMA_MDATAF_IN ("DeviceColors",       OC_GLOBAL_CONFIG, PlatformInfo.Generic.DeviceColors),
   OC_SCHEMA_STRING_IN ("MLB",                OC_GLOBAL_CONFIG, PlatformInfo.Generic.Mlb),
   OC_SCHEMA_BOOLEAN_IN ("MaxBIOSVersion",    OC_GLOBAL_CONFIG, PlatformInfo.Generic.MaxBIOSVersion),
   OC_SCHEMA_INTEGER_IN ("ProcessorType",     OC_GLOBAL_CONFIG, PlatformInfo.Generic.ProcessorType),
@@ -898,6 +904,43 @@ OC_SCHEMA_INFO
   .Dict = { mRootConfigurationNodes, ARRAY_SIZE (mRootConfigurationNodes) }
 };
 
+STATIC
+VOID
+ProcessAdditionalFields (
+  IN OUT OC_GLOBAL_CONFIG  *Config
+  )
+{
+  CHAR8  *ChassisType;
+  CHAR8  *SeparatorPtr;
+
+  SeparatorPtr = OcAsciiStrChr (
+                   OC_BLOB_GET (&Config->PlatformInfo.Generic.SystemProductName),
+                   OC_SYSTEM_PRODUCT_NAME_STRING_SEPARATOR
+                   );
+  if (SeparatorPtr == NULL) {
+    return;
+  }
+
+  *SeparatorPtr = '\0';
+  ChassisType   = SeparatorPtr + 1;
+
+  if (AsciiStrCmp ("tower", ChassisType) == 0) {
+    AsciiStrCpyS (
+      Config->PlatformInfo.Generic.ChassisType.Value,
+      sizeof (Config->PlatformInfo.Generic.ChassisType.Value),
+      OC_CHASSIS_TYPE_TOWER
+      );
+    Config->PlatformInfo.Generic.ChassisType.Size = L_STR_SIZE (OC_CHASSIS_TYPE_TOWER);
+  } else if (AsciiStrCmp ("rack", ChassisType) == 0) {
+    AsciiStrCpyS (
+      Config->PlatformInfo.Generic.ChassisType.Value,
+      sizeof (Config->PlatformInfo.Generic.ChassisType.Value),
+      OC_CHASSIS_TYPE_RACK
+      );
+    Config->PlatformInfo.Generic.ChassisType.Size = L_STR_SIZE (OC_CHASSIS_TYPE_RACK);
+  }
+}
+
 EFI_STATUS
 OcConfigurationInit (
   OUT  OC_GLOBAL_CONFIG  *Config,
@@ -915,6 +958,8 @@ OcConfigurationInit (
     OC_GLOBAL_CONFIG_DESTRUCT (Config, sizeof (*Config));
     return EFI_UNSUPPORTED;
   }
+
+  ProcessAdditionalFields (Config);
 
   return EFI_SUCCESS;
 }

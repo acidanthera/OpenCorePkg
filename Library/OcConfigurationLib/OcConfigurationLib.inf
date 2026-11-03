@@ -33,11 +33,14 @@
 
 [Packages]
   MdePkg/MdePkg.dec
+  UefiCpuPkg/UefiCpuPkg.dec
   OpenCorePkg/OpenCorePkg.dec
 
 [LibraryClasses]
   BaseLib
   DebugLib
+  OcDataHubLib
   OcSerializeLib
+  OcStringLib
   OcTemplateLib
   OcXmlLib
