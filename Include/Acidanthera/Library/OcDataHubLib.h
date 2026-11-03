@@ -31,6 +31,8 @@
 #define OC_ART_FREQUENCY           L"ARTFrequency"
 #define OC_DEVICE_PATHS_SUPPORTED  L"DevicePathsSupported"
 #define OC_COPROCESSOR_VERSION     L"apple-coprocessor-version"
+#define OC_CHASSIS_TYPE            L"chassis-type"
+#define OC_DEVICE_COLORS           L"device-colors"
 
 //
 // These are custom and match VirtualSMC, FakeSMC, and Clover.
@@ -39,9 +41,13 @@
 #define OC_SMC_BRANCH    L"RBr"
 #define OC_SMC_PLATFORM  L"RPlt"
 
-#define OC_SMC_REVISION_SIZE  6U
-#define OC_SMC_BRANCH_SIZE    8U
-#define OC_SMC_PLATFORM_SIZE  8U
+#define OC_SMC_REVISION_SIZE   6U
+#define OC_SMC_BRANCH_SIZE     8U
+#define OC_SMC_PLATFORM_SIZE   8U
+#define OC_DEVICE_COLORS_SIZE  3U
+
+#define OC_CHASSIS_TYPE_TOWER  "Tower"
+#define OC_CHASSIS_TYPE_RACK   "Rack Mount"
 
 typedef struct {
   CONST CHAR8     *PlatformName;
@@ -59,6 +65,8 @@ typedef struct {
   CONST UINT8     *SmcBranch;
   CONST UINT8     *SmcPlatform;
   CONST UINT32    *CoprocessorVersion;
+  CONST CHAR8     *ChassisType;
+  CONST UINT8     *DeviceColors;
 } OC_DATA_HUB_DATA;
 
 /**
