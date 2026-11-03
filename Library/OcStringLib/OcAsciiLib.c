@@ -568,3 +568,30 @@ OcAsciiToLower (
 
   return Str;
 }
+
+BOOLEAN
+OcAsciiSeparateString (
+  IN OUT CHAR8  *String,
+  IN     CHAR8  Separator,
+  OUT    CHAR8  **StringAfter
+  )
+{
+  CHAR8  *SeparatorPtr;
+
+  ASSERT (String != NULL);
+  ASSERT (Separator != '\0');
+  ASSERT (StringAfter != NULL);
+
+  //
+  // Check whether string has separator
+  //
+  SeparatorPtr = OcAsciiStrChr (String, Separator);
+  if (SeparatorPtr == NULL) {
+    return FALSE;
+  }
+
+  *SeparatorPtr = '\0';
+  *StringAfter  = SeparatorPtr + 1;
+
+  return TRUE;
+}
