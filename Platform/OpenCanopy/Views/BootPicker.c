@@ -1172,6 +1172,17 @@ InternalBootPickerViewKeyEvent (
     return;
   }
 
+  if (KeyEvent->OcKeyCode == OC_INPUT_TOGGLE_REMOVABLE_MEDIA_DRIVE) {
+    if (OcToggleRemovableMediaDrive ()) {
+      //
+      // TODO: Replace with normal hotplug.
+      //
+      Context->Refresh = TRUE;
+    }
+
+    return;
+  }
+
   Entry = InternalGetVolumeEntry (mBootPicker.SelectedIndex);
 
   FocusChangedObj = InternalFocusKeyHandler (
