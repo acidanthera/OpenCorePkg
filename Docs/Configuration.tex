@@ -9696,9 +9696,13 @@ requires several steps and careful configuration of certain settings as explaine
   can be found in various articles, such as \href{https://habr.com/en/post/273497}{this one},
   and are out of the scope of this document. If Windows is needed one
   will also need to add the
-  \href{http://go.microsoft.com/fwlink/?LinkID=321192}{Microsoft Windows Production CA 2011}.
-  To launch option ROMs or to use signed Linux drivers if not using a user build of Shim,
-  \href{http://go.microsoft.com/fwlink/?LinkId=321194}{Microsoft UEFI Driver Signing CA} will also be needed.
+  \href{https://go.microsoft.com/fwlink/?linkid=2239776}{Windows UEFI CA 2023}.
+  To launch option ROMs, the
+  \href{https://go.microsoft.com/fwlink/?linkid=2284009}{Microsoft Option ROM UEFI CA 2023} will also be needed.
+  To use signed Linux drivers if not using a user build of Shim,
+  \href{https://go.microsoft.com/fwlink/?linkid=2239872}{Microsoft UEFI CA 2023} will be needed as well.
+
+  \emph{Note}: The \texttt{Microsoft CA 2011} certificates expired in 2026 and \textbf{SHOULD NOT} be used anymore.
 \item Password-protect changing firmware settings to ensure that UEFI Secure Boot
   cannot be disabled without the user's knowledge.
 \end{enumerate}
