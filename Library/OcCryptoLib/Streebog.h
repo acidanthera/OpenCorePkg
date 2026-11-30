@@ -36,7 +36,7 @@ STATIC CONST UINT512  Buffer512 = {
 }
 
 #define __XLPS_FOR  for (_Index = 0; _Index <= 7; _Index++)
-#define _DataI      _Index
+#define _DataIndex  _Index
 
 #define XLPS(X, Y, Data)  {\
   register UINT64  R0, R1, R2, R3, R4, R5, R6, R7; \
@@ -54,14 +54,14 @@ STATIC CONST UINT512  Buffer512 = {
   \
   __XLPS_FOR \
   {\
-      Data->QWORD[_DataI]  = AX[0][(R0 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataI] ^= AX[1][(R1 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataI] ^= AX[2][(R2 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataI] ^= AX[3][(R3 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataI] ^= AX[4][(R4 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataI] ^= AX[5][(R5 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataI] ^= AX[6][(R6 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataI] ^= AX[7][(R7 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex]  = AX[0][(R0 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex] ^= AX[1][(R1 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex] ^= AX[2][(R2 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex] ^= AX[3][(R3 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex] ^= AX[4][(R4 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex] ^= AX[5][(R5 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex] ^= AX[6][(R6 >> (_Index << 3)) & 0xFF]; \
+      Data->QWORD[_DataIndex] ^= AX[7][(R7 >> (_Index << 3)) & 0xFF]; \
   }\
 }
 
