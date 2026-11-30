@@ -141,20 +141,6 @@ MasCpy (
 
 STATIC
 VOID
-Uint512uCpy (
-  OUT UINT512       *To,
-  IN CONST UINT512  *From
-  )
-{
-  UINTN  Index;
-
-  for (Index = 0; Index < STREEBOG_QWORD_COUNT; ++Index) {
-    To->QWORD[Index] = From->QWORD[Index];
-  }
-}
-
-STATIC
-VOID
 Stage2 (
   IN OUT STREEBOG_CONTEXT  *Context,
   IN CONST UINT8           *Data
@@ -163,10 +149,10 @@ Stage2 (
   UINT512  M;
 
   MasCpy ((UINT8 *)&M, Data);
-  G (&(Context->H), &(Context->N), (CONST UINT8 *)&M);
+  G (&Context->H, &Context->N, (CONST UINT8 *)&M);
 
-  Add512 (&(Context->N), &Buffer512, &(Context->N));
-  Add512 (&(Context->Sigma), &M, &(Context->Sigma));
+  Add512 (&Context->N, &Buffer512, &Context->N);
+  Add512 (&Context->Sigma, &M, &Context->Sigma);
 }
 
 STATIC
@@ -185,17 +171,18 @@ Stage3 (
 
   G (&Context->H, &Context->N, (CONST UINT8 *)Context->Buffer);
 
-  Add512 (&(Context->N), &Buf, &(Context->N));
+  Add512 (&Context->N, &Buf, &Context->N);
   Add512 (
-    &(Context->Sigma),
+    &Context->Sigma,
     (CONST UINT512 *)&Context->Buffer[0],
-    &(Context->Sigma)
+    &Context->Sigma
     );
 
   G (&Context->H, &Buffer0, (CONST UINT8 *)&Context->N);
 
   G (&Context->H, &Buffer0, (CONST UINT8 *)&Context->Sigma);
-  Uint512uCpy (&(Context->Hash), &(Context->H));
+
+  CopyMem (&Context->Hash, &Context->H, sizeof (Context->H));
 }
 
 STATIC
@@ -261,11 +248,11 @@ GOST34112012Final (
 
   if (Context->DigestSize == STREEBOG256_DIGEST_SIZE) {
     for (Index = 0; Index < STREEBOG_BYTE_COUNT / 2; ++Index) {
-      Digest[Index] = ((UINT8 *)&(Context->Hash.QWORD[4]))[Index];
+      Digest[Index] = ((UINT8 *)&Context->Hash.QWORD[4])[Index];
     }
   } else {
     for (Index = 0; Index < STREEBOG_BYTE_COUNT; ++Index) {
-      Digest[Index] = ((UINT8 *)&(Context->Hash.QWORD[0]))[Index];
+      Digest[Index] = ((UINT8 *)&Context->Hash.QWORD[0])[Index];
     }
   }
 }
