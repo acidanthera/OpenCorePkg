@@ -10,16 +10,6 @@
 #include "CryptoInternal.h"
 #include "Streebog.h"
 
-#define BSWAP64(X) \
-    (((X & 0xFF00000000000000ULL) >> 56) | \
-     ((X & 0x00FF000000000000ULL) >> 40) | \
-     ((X & 0x0000FF0000000000ULL) >> 24) | \
-     ((X & 0x000000FF00000000ULL) >>  8) | \
-     ((X & 0x00000000FF000000ULL) <<  8) | \
-     ((X & 0x0000000000FF0000ULL) << 24) | \
-     ((X & 0x000000000000FF00ULL) << 40) | \
-     ((X & 0x00000000000000FFULL) << 56))
-
 STATIC
 VOID
 GOST34112012Cleanup (
@@ -91,9 +81,7 @@ Add512 (
   OUT UINT512        *R
   )
 {
-  UINTN  Index;
-
- #if STREEBOG_LITTLE_ENDIAN
+  UINTN   Index;
   UINT32  CF;
 
   CF = 0;
@@ -108,23 +96,6 @@ Add512 (
 
     R->QWORD[Index] = Sum;
   }
-
- #else // STREEBOG_BIG_ENDIAN
-  CONST UINT8  *Xp, *Yp;
-  UINT8        *Rp;
-  INT32        Buf;
-
-  Xp = (CONST UINT8 *)X;
-  Yp = (CONST UINT8 *)Y;
-  Rp = (UINT8 *)R;
-
-  Buf = 0;
-  for (Index = 0; Index < STREEBOG_BYTE_COUNT; Index++) {
-    Buf       = Xp[Index] + Yp[Index] + (Buf >> 8);
-    Rp[Index] = (UINT8)Buf & 0xFF;
-  }
-
- #endif
 }
 
 STATIC
@@ -208,11 +179,7 @@ Stage3 (
     { 0 }
   };
 
- #if STREEBOG_LITTLE_ENDIAN
   Buf.QWORD[0] = Context->BufSize << 3;
- #else // STREEBOG_BIG_ENDIAN
-  Buf.QWORD[0] = BSWAP64 (Context->BufSize << 3);
- #endif
 
   Pad (Context);
 
@@ -387,4 +354,4 @@ Streebog512 (
   SecureZeroMem (&Context, sizeof (Context));
 }
 
-#endif
+#endif // OC_CRYPTO_SUPPORTS_STREEBOG
