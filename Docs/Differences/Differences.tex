@@ -1,7 +1,7 @@
 \documentclass[]{article}
 %DIF LATEXDIFF DIFFERENCE FILE
-%DIF DEL PreviousConfiguration.tex   Wed Sep 30 15:51:56 2026
-%DIF ADD ../Configuration.tex        Wed Sep 30 15:51:56 2026
+%DIF DEL PreviousConfiguration.tex   Sat Oct 31 16:00:52 2026
+%DIF ADD ../Configuration.tex        Mon Nov 30 19:52:41 2026
 
 \usepackage{lmodern}
 \usepackage{amssymb,amsmath}
@@ -83,16 +83,16 @@
 \RequirePackage[normalem]{ulem} %DIF PREAMBLE
 \RequirePackage{color}\definecolor{RED}{rgb}{1,0,0}\definecolor{BLUE}{rgb}{0,0,1} %DIF PREAMBLE
 \providecommand{\DIFaddtex}[1]{{\protect\color{blue}\uwave{#1}}} %DIF PREAMBLE
-\providecommand{\DIFdeltex}[1]{{\protect\color{red}\sout{#1}}}                      %DIF PREAMBLE
+\providecommand{\DIFdeltex}[1]{{\protect\color{red}\sout{#1}}} %DIF PREAMBLE
 %DIF ONLYCHANGEDPAGE PREAMBLE %DIF PREAMBLE
 \RequirePackage{atbegshi} %DIF PREAMBLE
 \RequirePackage{etoolbox} %DIF PREAMBLE
 \RequirePackage{zref} %DIF PREAMBLE
 % redefine label command to write immediately to aux file - page references will be lost %DIF PREAMBLE
-\makeatletter \let\oldlabel\label% Store \label  %DIF PREAMBLE
-\renewcommand{\label}[1]{% Update \label to write to the .aux immediately  %DIF PREAMBLE
-\zref@wrapper@immediate{\oldlabel{#1}}}  %DIF PREAMBLE
-\makeatother  %DIF PREAMBLE
+\makeatletter \let\oldlabel\label% Store \label %DIF PREAMBLE
+\renewcommand{\label}[1]{% Update \label to write to the .aux immediately %DIF PREAMBLE
+\zref@wrapper@immediate{\oldlabel{#1}}} %DIF PREAMBLE
+\makeatother %DIF PREAMBLE
 \newbool{DIFkeeppage} %DIF PREAMBLE
 \newbool{DIFchange} %DIF PREAMBLE
 \boolfalse{DIFkeeppage} %DIF PREAMBLE
@@ -118,7 +118,12 @@
 %DIF HYPERREF PREAMBLE %DIF PREAMBLE
 \providecommand{\DIFadd}[1]{\texorpdfstring{\DIFaddtex{#1}}{#1}} %DIF PREAMBLE
 \providecommand{\DIFdel}[1]{\texorpdfstring{\DIFdeltex{#1}}{}} %DIF PREAMBLE
-%DIF LISTINGS PREAMBLE %DIF PREAMBLE
+%DIF AMSMATHULEM PREAMBLE %DIF PREAMBLE
+\makeatletter %DIF PREAMBLE
+\let\sout@orig\sout %DIF PREAMBLE
+\renewcommand{\sout}[1]{\ifmmode\text{\sout@orig{\ensuremath{#1}}}\else\sout@orig{#1}\fi} %DIF PREAMBLE
+\makeatother %DIF PREAMBLE
+%DIF COLORLISTINGS PREAMBLE %DIF PREAMBLE
 \RequirePackage{listings} %DIF PREAMBLE
 \RequirePackage{color} %DIF PREAMBLE
 \lstdefinelanguage{DIFcode}{ %DIF PREAMBLE
@@ -132,8 +137,10 @@
 	columns=fullflexible, %DIF PREAMBLE
 	keepspaces=true %DIF PREAMBLE
 } %DIF PREAMBLE
-\lstnewenvironment{DIFverbatim}{\lstset{style=DIFverbatimstyle}}{} %DIF PREAMBLE
-\lstnewenvironment{DIFverbatim*}{\lstset{style=DIFverbatimstyle,showspaces=true}}{} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim}[1][]{\lstset{style=DIFverbatimstyle}}{} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim*}[1][]{\lstset{style=DIFverbatimstyle,showspaces=true}}{} %DIF PREAMBLE
+\lstset{extendedchars=\true,inputencoding=utf8}
+
 %DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
 
 \begin{document}
@@ -1884,7 +1891,7 @@ To view their current state, use the \texttt{pmset -g} command in Terminal.
     \href{https://github.com/apple-oss-distributions/xnu/blob/rel/xnu-792/osfmk/i386/pmap.c#L1204}{frees low memory},
     this may result in use-after-free errors and various kinds of kernel panics at boot time.
     The issue was \href{https://github.com/apple-oss-distributions/xnu/blob/rel/xnu-1699/osfmk/i386/i386_vm_init.c#L450}{fixed}
-    in Mac OS X 10.7 kernel. 
+    in Mac OS X 10.7 kernel.
   \end{itemize}
 
   To workaround these limitations, this quirk applies memory attribute table
@@ -5248,7 +5255,12 @@ troubleshooting:
 \begin{itemize}
 \tightlist
 \item
-  \texttt{7C436110-AB2A-4BBB-A880-FE41995C9F82:boot-args}
+  \DIFaddbegin \texttt{\DIFadd{7C436110-AB2A-4BBB-A880-FE41995C9F82:AppleOTARecoveryServerAddress}}
+  \break
+  \DIFadd{Specifies which server SlingShot will use to download macOS.
+  If it is missing, SlingShot will automatically set it to }\texttt{\DIFadd{osrecovery.apple.com}}
+\item
+  \DIFaddend \texttt{7C436110-AB2A-4BBB-A880-FE41995C9F82:boot-args}
   \break
   Kernel arguments, used to pass configuration to Apple kernel and drivers.
   There are many arguments, which may be found by looking for the use of
@@ -7212,7 +7224,7 @@ The below configuration options may be specified in the \texttt{Arguments} secti
 \emph{Note}: There is no problem if configuration options within \texttt{<Arguments>...</Arguments>} are given on
 multiple lines, and option values enclosed within quotes can also span multiple lines. This applies to all drivers
 which use OpenCore argument parsing, and can be particularly convenient when multiple long options such as \texttt{uri},
-\texttt{static4} and particularly \texttt{enroll-cert} may be needed.  
+\texttt{static4} and particularly \texttt{enroll-cert} may be needed.
 
 \begin{itemize}
   \item \texttt{aux} - Boolean flag, enabled if present. \medskip
@@ -9750,9 +9762,16 @@ requires several steps and careful configuration of certain settings as explaine
   can be found in various articles, such as \href{https://habr.com/en/post/273497}{this one},
   and are out of the scope of this document. If Windows is needed one
   will also need to add the
-  \href{http://go.microsoft.com/fwlink/?LinkID=321192}{Microsoft Windows Production CA 2011}.
-  To launch option ROMs or to use signed Linux drivers if not using a user build of Shim,
-  \href{http://go.microsoft.com/fwlink/?LinkId=321194}{Microsoft UEFI Driver Signing CA} will also be needed.
+  \DIFdelbegin %DIFDELCMD < \href{http://go.microsoft.com/fwlink/?LinkID=321192}{%%%
+\DIFdel{Microsoft }\DIFdelend \DIFaddbegin \href{https://go.microsoft.com/fwlink/?linkid=2239776}{\DIFaddend Windows \DIFdelbegin \DIFdel{Production }\DIFdelend \DIFaddbegin \DIFadd{UEFI }\DIFaddend CA \DIFdelbegin \DIFdel{2011}\DIFdelend \DIFaddbegin \DIFadd{2023}\DIFaddend }.
+  To launch option ROMs\DIFdelbegin \DIFdel{or to }\DIFdelend \DIFaddbegin \DIFadd{, the
+  }\href{https://go.microsoft.com/fwlink/?linkid=2284009}{\DIFadd{Microsoft Option ROM UEFI CA 2023}} \DIFadd{will also be needed.
+  To }\DIFaddend use signed Linux drivers if not using a user build of Shim,
+  \DIFdelbegin %DIFDELCMD < \href{http://go.microsoft.com/fwlink/?LinkId=321194}{%%%
+\DIFdelend \DIFaddbegin \href{https://go.microsoft.com/fwlink/?linkid=2239872}{\DIFaddend Microsoft UEFI \DIFdelbegin \DIFdel{Driver Signing }\DIFdelend CA \DIFaddbegin \DIFadd{2023}\DIFaddend } will \DIFdelbegin \DIFdel{also be needed }\DIFdelend \DIFaddbegin \DIFadd{be needed as well.
+}
+
+  \emph{\DIFadd{Note}}\DIFadd{: The }\texttt{\DIFadd{Microsoft CA 2011}} \DIFadd{certificates expired in 2026 and }\textbf{\DIFadd{SHOULD NOT}} \DIFadd{be used anymore}\DIFaddend .
 \item Password-protect changing firmware settings to ensure that UEFI Secure Boot
   cannot be disabled without the user's knowledge.
 \end{enumerate}

@@ -5,6 +5,7 @@ OpenCore Changelog
 - Added minor configuration sample improvements, thx @ilikesn0w
 - Fixed not detecting CD/DVD media type in boot picker leading to incorrect icon selection, thx @ilikesn0w
 - Fixed legacy IOHIDSystem kext linkage handling when injecting into prelinked kernel collections
+- Added SlingKicker tool, thx @ilikesn0w
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
