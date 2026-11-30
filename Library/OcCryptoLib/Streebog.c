@@ -106,7 +106,8 @@ G (
   IN CONST UINT8    *M
   )
 {
-  UINT512  Ki, Data;
+  UINT512  Data;
+  UINT512  Ki;
   UINTN    Index;
 
   XLPS (H, N, (&Data));
@@ -127,20 +128,6 @@ G (
 
 STATIC
 VOID
-MasCpy (
-  OUT UINT8       *To,
-  IN CONST UINT8  *From
-  )
-{
-  UINTN  Index;
-
-  for (Index = 0; Index < STREEBOG_BYTE_COUNT; ++Index) {
-    To[Index] = From[Index];
-  }
-}
-
-STATIC
-VOID
 Stage2 (
   IN OUT STREEBOG_CONTEXT  *Context,
   IN CONST UINT8           *Data
@@ -148,7 +135,7 @@ Stage2 (
 {
   UINT512  M;
 
-  MasCpy ((UINT8 *)&M, Data);
+  CopyMem (&M, Data, sizof (M));
   G (&Context->H, &Context->N, (CONST UINT8 *)&M);
 
   Add512 (&Context->N, &Buffer512, &Context->N);
