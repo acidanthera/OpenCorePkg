@@ -135,7 +135,7 @@ Stage2 (
 {
   UINT512  M;
 
-  CopyMem (&M, Data, sizof (M));
+  CopyMem (&M, Data, sizeof (M));
   G (&Context->H, &Context->N, (CONST UINT8 *)&M);
 
   Add512 (&Context->N, &Buffer512, &Context->N);
