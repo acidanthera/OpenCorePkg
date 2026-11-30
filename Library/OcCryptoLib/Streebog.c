@@ -40,17 +40,20 @@ GOST34112012Init (
   IN CONST UINT32          DigestSize
   )
 {
-  UINTN  Index;
+  UINTN   Index;
+  UINT64  InitValue;
 
   GOST34112012Cleanup (Context);
   Context->DigestSize = DigestSize;
 
+  if (DigestSize == STREEBOG256_DIGEST_SIZE) {
+    InitValue = 0x0101010101010101ULL;
+  } else {
+    InitValue = 0x00ULL;
+  }
+
   for (Index = 0; Index < STREEBOG_QWORD_COUNT; Index++) {
-    if (DigestSize == STREEBOG256_DIGEST_SIZE) {
-      Context->H.QWORD[Index] = 0x0101010101010101ULL;
-    } else {
-      Context->H.QWORD[Index] = 0x00ULL;
-    }
+    Context->H.QWORD[Index] = InitValue;
   }
 }
 
