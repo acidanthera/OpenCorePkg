@@ -192,10 +192,7 @@ GOST34112012Update (
   }
 
   if (Length) {
-    for (Index = 0; Index < Length; ++Index) {
-      Context->Buffer[Index] = Data[Index];
-    }
-
+    CopyMem (Context->Buffer, Data, Length);
     Context->BufSize = (UINT32)Length;
   }
 }
@@ -207,20 +204,14 @@ GOST34112012Final (
   OUT UINT8                *Digest
   )
 {
-  UINTN  Index;
-
   Stage3 (Context);
 
   Context->BufSize = 0;
 
   if (Context->DigestSize == STREEBOG256_DIGEST_SIZE) {
-    for (Index = 0; Index < STREEBOG256_DIGEST_SIZE; ++Index) {
-      Digest[Index] = ((UINT8 *)&Context->Hash[4])[Index];
-    }
+    CopyMem (Digest, &Context->Hash[4], STREEBOG256_DIGEST_SIZE);
   } else {
-    for (Index = 0; Index < STREEBOG512_DIGEST_SIZE; ++Index) {
-      Digest[Index] = ((UINT8 *)&Context->Hash[0])[Index];
-    }
+    CopyMem (Digest, &Context->Hash[0], STREEBOG512_DIGEST_SIZE);
   }
 }
 
