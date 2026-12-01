@@ -41,15 +41,11 @@ Pad (
   IN OUT STREEBOG_CONTEXT  *Context
   )
 {
-  UINTN  Index;
-
   if (Context->BufSize > STREEBOG_BYTE_COUNT - 1) {
     return;
   }
 
-  for (Index = 0; Index < sizeof (Context->Buffer) - Context->BufSize; ++Index) {
-    Context->Buffer[Context->BufSize + Index] = 0;
-  }
+  ZeroMem (&Context->Buffer[Context->BufSize], sizeof (Context->Buffer) - Context->BufSize);
 
   Context->Buffer[Context->BufSize] = 0x01;
 }
@@ -162,7 +158,6 @@ GOST34112012Update (
   )
 {
   UINTN  ChunkSize;
-  UINTN  Index;
 
   if (Context->BufSize > 0) {
     ChunkSize = STREEBOG_BYTE_COUNT - Context->BufSize;
@@ -170,9 +165,7 @@ GOST34112012Update (
       ChunkSize = Length;
     }
 
-    for (Index = 0; Index < ChunkSize; ++Index) {
-      Context->Buffer[Context->BufSize + Index] = Data[Index];
-    }
+    CopyMem (&Context->Buffer[Context->BufSize], Data, ChunkSize);
 
     Context->BufSize += (UINT32)ChunkSize;
     Length           -= ChunkSize;
