@@ -163,7 +163,7 @@ GOST34112012Update (
   UINTN  ChunkSize;
   UINTN  Index;
 
-  if (Context->BufSize) {
+  if (Context->BufSize > 0) {
     ChunkSize = STREEBOG_BYTE_COUNT - Context->BufSize;
     if (ChunkSize > Length) {
       ChunkSize = Length;
@@ -214,11 +214,11 @@ GOST34112012Final (
   Context->BufSize = 0;
 
   if (Context->DigestSize == STREEBOG256_DIGEST_SIZE) {
-    for (Index = 0; Index < STREEBOG_BYTE_COUNT / 2; ++Index) {
+    for (Index = 0; Index < STREEBOG256_DIGEST_SIZE; ++Index) {
       Digest[Index] = ((UINT8 *)&Context->Hash[4])[Index];
     }
   } else {
-    for (Index = 0; Index < STREEBOG_BYTE_COUNT; ++Index) {
+    for (Index = 0; Index < STREEBOG512_DIGEST_SIZE; ++Index) {
       Digest[Index] = ((UINT8 *)&Context->Hash[0])[Index];
     }
   }
