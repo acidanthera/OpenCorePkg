@@ -12,29 +12,6 @@
 
 STATIC
 VOID
-GOST34112012Cleanup (
-  IN OUT STREEBOG_CONTEXT  *Context
-  )
-{
-  UINTN  Index;
-
-  for (Index = 0; Index < STREEBOG_BYTE_COUNT; ++Index) {
-    Context->Buffer[Index] = 0;
-  }
-
-  for (Index = 0; Index < STREEBOG_QWORD_COUNT; ++Index) {
-    Context->Hash[Index]  = 0;
-    Context->H[Index]     = 0;
-    Context->N[Index]     = 0;
-    Context->Sigma[Index] = 0;
-  }
-
-  Context->BufSize    = 0;
-  Context->DigestSize = 0;
-}
-
-STATIC
-VOID
 GOST34112012Init (
   IN OUT STREEBOG_CONTEXT  *Context,
   IN CONST UINT32          DigestSize
@@ -43,7 +20,7 @@ GOST34112012Init (
   UINTN   Index;
   UINT64  InitValue;
 
-  GOST34112012Cleanup (Context);
+  ZeroMem (Context, sizeof (*Context));
   Context->DigestSize = DigestSize;
 
   if (DigestSize == STREEBOG256_DIGEST_SIZE) {
