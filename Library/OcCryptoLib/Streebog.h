@@ -10,29 +10,29 @@
 
 #include "CryptoInternal.h"
 
-STATIC CONST UINT512  Buffer0 = {
-  { 0x0ULL, 0x0ULL, 0x0ULL,
-    0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL }
-};
-
-STATIC CONST UINT512  Buffer512 = {
-  { 0x0000000000000200ULL,
-    0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL }
-};
-
 #define STREEBOG_QWORD_COUNT  8
 
 #define STREEBOG_BYTE_COUNT  (STREEBOG_QWORD_COUNT * sizeof (UINT64))
 
+STATIC CONST UINT64  Buffer0[8] = {
+  0x0ULL, 0x0ULL, 0x0ULL,
+  0x0ULL, 0x0ULL, 0x0ULL,0x0ULL, 0x0ULL
+};
+
+STATIC CONST UINT64  Buffer512[8] = {
+  0x0000000000000200ULL,
+  0x0ULL,               0x0ULL,0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL, 0x0ULL
+};
+
 #define X(X, Y, Z)  {\
-  Z->QWORD[0] = X->QWORD[0] ^ Y->QWORD[0]; \
-  Z->QWORD[1] = X->QWORD[1] ^ Y->QWORD[1]; \
-  Z->QWORD[2] = X->QWORD[2] ^ Y->QWORD[2]; \
-  Z->QWORD[3] = X->QWORD[3] ^ Y->QWORD[3]; \
-  Z->QWORD[4] = X->QWORD[4] ^ Y->QWORD[4]; \
-  Z->QWORD[5] = X->QWORD[5] ^ Y->QWORD[5]; \
-  Z->QWORD[6] = X->QWORD[6] ^ Y->QWORD[6]; \
-  Z->QWORD[7] = X->QWORD[7] ^ Y->QWORD[7]; \
+  (Z)[0] = (X)[0] ^ (Y)[0]; \
+  (Z)[1] = (X)[1] ^ (Y)[1]; \
+  (Z)[2] = (X)[2] ^ (Y)[2]; \
+  (Z)[3] = (X)[3] ^ (Y)[3]; \
+  (Z)[4] = (X)[4] ^ (Y)[4]; \
+  (Z)[5] = (X)[5] ^ (Y)[5]; \
+  (Z)[6] = (X)[6] ^ (Y)[6]; \
+  (Z)[7] = (X)[7] ^ (Y)[7]; \
 }
 
 #define __XLPS_FOR  for (_Index = 0; _Index <= 7; _Index++)
@@ -42,178 +42,153 @@ STATIC CONST UINT512  Buffer512 = {
   register UINT64  R0, R1, R2, R3, R4, R5, R6, R7; \
   UINTN _Index; \
   \
-  R0 = X->QWORD[0] ^ Y->QWORD[0]; \
-  R1 = X->QWORD[1] ^ Y->QWORD[1]; \
-  R2 = X->QWORD[2] ^ Y->QWORD[2]; \
-  R3 = X->QWORD[3] ^ Y->QWORD[3]; \
-  R4 = X->QWORD[4] ^ Y->QWORD[4]; \
-  R5 = X->QWORD[5] ^ Y->QWORD[5]; \
-  R6 = X->QWORD[6] ^ Y->QWORD[6]; \
-  R7 = X->QWORD[7] ^ Y->QWORD[7]; \
-  \
+  R0 = (X)[0] ^ (Y)[0]; \
+  R1 = (X)[1] ^ (Y)[1]; \
+  R2 = (X)[2] ^ (Y)[2]; \
+  R3 = (X)[3] ^ (Y)[3]; \
+  R4 = (X)[4] ^ (Y)[4]; \
+  R5 = (X)[5] ^ (Y)[5]; \
+  R6 = (X)[6] ^ (Y)[6]; \
+  R7 = (X)[7] ^ (Y)[7]; \
   \
   __XLPS_FOR \
   {\
-      Data->QWORD[_DataIndex]  = AX[0][(R0 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataIndex] ^= AX[1][(R1 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataIndex] ^= AX[2][(R2 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataIndex] ^= AX[3][(R3 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataIndex] ^= AX[4][(R4 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataIndex] ^= AX[5][(R5 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataIndex] ^= AX[6][(R6 >> (_Index << 3)) & 0xFF]; \
-      Data->QWORD[_DataIndex] ^= AX[7][(R7 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex]  = AX[0][(R0 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex] ^= AX[1][(R1 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex] ^= AX[2][(R2 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex] ^= AX[3][(R3 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex] ^= AX[4][(R4 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex] ^= AX[5][(R5 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex] ^= AX[6][(R6 >> (_Index << 3)) & 0xFF]; \
+      (Data)[_DataIndex] ^= AX[7][(R7 >> (_Index << 3)) & 0xFF]; \
   }\
 }
 
 #define ROUND(Index, Ki, Data)  {\
-  XLPS(Ki, (&C[Index]), Ki); \
+  XLPS(Ki, C[Index], Ki); \
   XLPS(Ki, Data, Data); \
 }
 
-STATIC CONST UINT512  C[12] = {
+STATIC CONST UINT64  C[12][8] = {
   {
-    {
-      0xdd806559f2a64507ULL,
-      0x05767436cc744d23ULL,
-      0xa2422a08a460d315ULL,
-      0x4b7ce09192676901ULL,
-      0x714eb88d7585c4fcULL,
-      0x2f6a76432e45d016ULL,
-      0xebcb2f81c0657c1fULL,
-      0xb1085bda1ecadae9ULL
-    }
+    0xdd806559f2a64507ULL,
+    0x05767436cc744d23ULL,
+    0xa2422a08a460d315ULL,
+    0x4b7ce09192676901ULL,
+    0x714eb88d7585c4fcULL,
+    0x2f6a76432e45d016ULL,
+    0xebcb2f81c0657c1fULL,
+    0xb1085bda1ecadae9ULL
   },
   {
-    {
-      0xe679047021b19bb7ULL,
-      0x55dda21bd7cbcd56ULL,
-      0x5cb561c2db0aa7caULL,
-      0x9ab5176b12d69958ULL,
-      0x61d55e0f16b50131ULL,
-      0xf3feea720a232b98ULL,
-      0x4fe39d460f70b5d7ULL,
-      0x6fa3b58aa99d2f1aULL
-    }
+    0xe679047021b19bb7ULL,
+    0x55dda21bd7cbcd56ULL,
+    0x5cb561c2db0aa7caULL,
+    0x9ab5176b12d69958ULL,
+    0x61d55e0f16b50131ULL,
+    0xf3feea720a232b98ULL,
+    0x4fe39d460f70b5d7ULL,
+    0x6fa3b58aa99d2f1aULL
   },
   {
-    {
-      0x991e96f50aba0ab2ULL,
-      0xc2b6f443867adb31ULL,
-      0xc1c93a376062db09ULL,
-      0xd3e20fe490359eb1ULL,
-      0xf2ea7514b1297b7bULL,
-      0x06f15e5f529c1f8bULL,
-      0x0a39fc286a3d8435ULL,
-      0xf574dcac2bce2fc7ULL
-    }
+    0x991e96f50aba0ab2ULL,
+    0xc2b6f443867adb31ULL,
+    0xc1c93a376062db09ULL,
+    0xd3e20fe490359eb1ULL,
+    0xf2ea7514b1297b7bULL,
+    0x06f15e5f529c1f8bULL,
+    0x0a39fc286a3d8435ULL,
+    0xf574dcac2bce2fc7ULL
   },
   {
-    {
-      0x220cbebc84e3d12eULL,
-      0x3453eaa193e837f1ULL,
-      0xd8b71333935203beULL,
-      0xa9d72c82ed03d675ULL,
-      0x9d721cad685e353fULL,
-      0x488e857e335c3c7dULL,
-      0xf948e1a05d71e4ddULL,
-      0xef1fdfb3e81566d2ULL
-    }
+    0x220cbebc84e3d12eULL,
+    0x3453eaa193e837f1ULL,
+    0xd8b71333935203beULL,
+    0xa9d72c82ed03d675ULL,
+    0x9d721cad685e353fULL,
+    0x488e857e335c3c7dULL,
+    0xf948e1a05d71e4ddULL,
+    0xef1fdfb3e81566d2ULL
   },
   {
-    {
-      0x601758fd7c6cfe57ULL,
-      0x7a56a27ea9ea63f5ULL,
-      0xdfff00b723271a16ULL,
-      0xbfcd1747253af5a3ULL,
-      0x359e35d7800fffbdULL,
-      0x7f151c1f1686104aULL,
-      0x9a3f410c6ca92363ULL,
-      0x4bea6bacad474799ULL
-    }
+    0x601758fd7c6cfe57ULL,
+    0x7a56a27ea9ea63f5ULL,
+    0xdfff00b723271a16ULL,
+    0xbfcd1747253af5a3ULL,
+    0x359e35d7800fffbdULL,
+    0x7f151c1f1686104aULL,
+    0x9a3f410c6ca92363ULL,
+    0x4bea6bacad474799ULL
   },
   {
-    {
-      0xfa68407a46647d6eULL,
-      0xbf71c57236904f35ULL,
-      0x0af21f66c2bec6b6ULL,
-      0xcffaa6b71c9ab7b4ULL,
-      0x187f9ab49af08ec6ULL,
-      0x2d66c4f95142a46cULL,
-      0x6fa4c33b7a3039c0ULL,
-      0xae4faeae1d3ad3d9ULL
-    }
+    0xfa68407a46647d6eULL,
+    0xbf71c57236904f35ULL,
+    0x0af21f66c2bec6b6ULL,
+    0xcffaa6b71c9ab7b4ULL,
+    0x187f9ab49af08ec6ULL,
+    0x2d66c4f95142a46cULL,
+    0x6fa4c33b7a3039c0ULL,
+    0xae4faeae1d3ad3d9ULL
   },
   {
-    {
-      0x8886564d3a14d493ULL,
-      0x3517454ca23c4af3ULL,
-      0x06476983284a0504ULL,
-      0x0992abc52d822c37ULL,
-      0xd3473e33197a93c9ULL,
-      0x399ec6c7e6bf87c9ULL,
-      0x51ac86febf240954ULL,
-      0xf4c70e16eeaac5ecULL
-    }
+    0x8886564d3a14d493ULL,
+    0x3517454ca23c4af3ULL,
+    0x06476983284a0504ULL,
+    0x0992abc52d822c37ULL,
+    0xd3473e33197a93c9ULL,
+    0x399ec6c7e6bf87c9ULL,
+    0x51ac86febf240954ULL,
+    0xf4c70e16eeaac5ecULL
   },
   {
-    {
-      0xa47f0dd4bf02e71eULL,
-      0x36acc2355951a8d9ULL,
-      0x69d18d2bd1a5c42fULL,
-      0xf4892bcb929b0690ULL,
-      0x89b4443b4ddbc49aULL,
-      0x4eb7f8719c36de1eULL,
-      0x03e7aa020c6e4141ULL,
-      0x9b1f5b424d93c9a7ULL
-    }
+    0xa47f0dd4bf02e71eULL,
+    0x36acc2355951a8d9ULL,
+    0x69d18d2bd1a5c42fULL,
+    0xf4892bcb929b0690ULL,
+    0x89b4443b4ddbc49aULL,
+    0x4eb7f8719c36de1eULL,
+    0x03e7aa020c6e4141ULL,
+    0x9b1f5b424d93c9a7ULL
   },
   {
-    {
-      0x7261445183235adbULL,
-      0x0e38dc92cb1f2a60ULL,
-      0x7b2b8a9aa6079c54ULL,
-      0x800a440bdbb2ceb1ULL,
-      0x3cd955b7e00d0984ULL,
-      0x3a7d3a1b25894224ULL,
-      0x944c9ad8ec165fdeULL,
-      0x378f5a541631229bULL
-    }
+    0x7261445183235adbULL,
+    0x0e38dc92cb1f2a60ULL,
+    0x7b2b8a9aa6079c54ULL,
+    0x800a440bdbb2ceb1ULL,
+    0x3cd955b7e00d0984ULL,
+    0x3a7d3a1b25894224ULL,
+    0x944c9ad8ec165fdeULL,
+    0x378f5a541631229bULL
   },
   {
-    {
-      0x74b4c7fb98459cedULL,
-      0x3698fad1153bb6c3ULL,
-      0x7a1e6c303b7652f4ULL,
-      0x9fe76702af69334bULL,
-      0x1fffe18a1b336103ULL,
-      0x8941e71cff8a78dbULL,
-      0x382ae548b2e4f3f3ULL,
-      0xabbedea680056f52ULL
-    }
+    0x74b4c7fb98459cedULL,
+    0x3698fad1153bb6c3ULL,
+    0x7a1e6c303b7652f4ULL,
+    0x9fe76702af69334bULL,
+    0x1fffe18a1b336103ULL,
+    0x8941e71cff8a78dbULL,
+    0x382ae548b2e4f3f3ULL,
+    0xabbedea680056f52ULL
   },
   {
-    {
-      0x6bcaa4cd81f32d1bULL,
-      0xdea2594ac06fd85dULL,
-      0xefbacd1d7d476e98ULL,
-      0x8a1d71efea48b9caULL,
-      0x2001802114846679ULL,
-      0xd8fa6bbbebab0761ULL,
-      0x3002c6cd635afe94ULL,
-      0x7bcd9ed0efc889fbULL
-    }
+    0x6bcaa4cd81f32d1bULL,
+    0xdea2594ac06fd85dULL,
+    0xefbacd1d7d476e98ULL,
+    0x8a1d71efea48b9caULL,
+    0x2001802114846679ULL,
+    0xd8fa6bbbebab0761ULL,
+    0x3002c6cd635afe94ULL,
+    0x7bcd9ed0efc889fbULL
   },
   {
-    {
-      0x48bc924af11bd720ULL,
-      0xfaf417d5d9b21b99ULL,
-      0xe71da4aa88e12852ULL,
-      0x5d80ef9d1891cc86ULL,
-      0xf82012d430219f9bULL,
-      0xcda43c32bcdf1d77ULL,
-      0xd21380b00449b17aULL,
-      0x378ee767f11631baULL
-    }
+    0x48bc924af11bd720ULL,
+    0xfaf417d5d9b21b99ULL,
+    0xe71da4aa88e12852ULL,
+    0x5d80ef9d1891cc86ULL,
+    0xf82012d430219f9bULL,
+    0xcda43c32bcdf1d77ULL,
+    0xd21380b00449b17aULL,
+    0x378ee767f11631baULL
   }
 };
 

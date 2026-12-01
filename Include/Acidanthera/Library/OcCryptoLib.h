@@ -150,18 +150,14 @@ typedef struct SHA512_CONTEXT_ {
 
 typedef SHA512_CONTEXT SHA384_CONTEXT;
 
-typedef struct UINT512_ {
-  UINT64    QWORD[8];
-} UINT512;
-
 typedef struct STREEBOG_CONTEXT_ {
-  UINT8      Buffer[64];
-  UINT512    Hash;
-  UINT512    H;
-  UINT512    N;
-  UINT512    Sigma;
-  UINT32     BufSize;
-  UINT32     DigestSize;
+  UINT8     Buffer[64];
+  UINT64    Hash[8];
+  UINT64    H[8];
+  UINT64    N[8];
+  UINT64    Sigma[8];
+  UINT32    BufSize;
+  UINT32    DigestSize;
 } STREEBOG_CONTEXT;
 
 ///

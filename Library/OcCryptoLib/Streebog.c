@@ -23,10 +23,10 @@ GOST34112012Cleanup (
   }
 
   for (Index = 0; Index < STREEBOG_QWORD_COUNT; ++Index) {
-    Context->Hash.QWORD[Index]  = 0;
-    Context->H.QWORD[Index]     = 0;
-    Context->N.QWORD[Index]     = 0;
-    Context->Sigma.QWORD[Index] = 0;
+    Context->Hash[Index]  = 0;
+    Context->H[Index]     = 0;
+    Context->N[Index]     = 0;
+    Context->Sigma[Index] = 0;
   }
 
   Context->BufSize    = 0;
@@ -53,7 +53,7 @@ GOST34112012Init (
   }
 
   for (Index = 0; Index < STREEBOG_QWORD_COUNT; Index++) {
-    Context->H.QWORD[Index] = InitValue;
+    Context->H[Index] = InitValue;
   }
 }
 
@@ -79,9 +79,9 @@ Pad (
 STATIC
 VOID
 Add512 (
-  IN  CONST UINT512  *X,
-  IN  CONST UINT512  *Y,
-  OUT UINT512        *R
+  IN  CONST UINT64  X[8],
+  IN  CONST UINT64  Y[8],
+  OUT UINT64        R[8]
   )
 {
   UINTN   Index;
@@ -89,44 +89,44 @@ Add512 (
 
   CF = 0;
   for (Index = 0; Index < STREEBOG_QWORD_COUNT; Index++) {
-    CONST UINT64  Left = X->QWORD[Index];
+    CONST UINT64  Left = X[Index];
     UINT64        Sum;
 
-    Sum = Left + Y->QWORD[Index] + CF;
+    Sum = Left + Y[Index] + CF;
     if (Sum != Left) {
       CF = (Sum < Left);
     }
 
-    R->QWORD[Index] = Sum;
+    R[Index] = Sum;
   }
 }
 
 STATIC
 VOID
 G (
-  IN OUT UINT512    *H,
-  IN CONST UINT512  *N,
-  IN CONST UINT8    *M
+  IN OUT UINT64    H[8],
+  IN CONST UINT64  N[8],
+  IN CONST UINT8   *M
   )
 {
-  UINT512  Data;
-  UINT512  Ki;
-  UINTN    Index;
+  UINT64  Data[8];
+  UINT64  Ki[8];
+  UINTN   Index;
 
-  XLPS (H, N, (&Data));
+  XLPS (H, N, Data);
 
-  Ki = Data;
-  XLPS ((&Ki), ((CONST UINT512 *)&M[0]), (&Data));
+  CopyMem (Ki, Data, sizeof (Ki));
+  XLPS (Ki, (CONST UINT64 *)M, Data);
 
   for (Index = 0; Index < 11; Index++) {
-    ROUND (Index, (&Ki), (&Data));
+    ROUND (Index, Ki, Data);
   }
 
-  XLPS ((&Ki), (&C[11]), (&Ki));
-  X ((&Ki), (&Data), (&Data));
+  XLPS (Ki, C[11], Ki);
+  X (Ki, Data, Data);
 
-  X ((&Data), H, (&Data));
-  X ((&Data), ((CONST UINT512 *)&M[0]), H);
+  X (Data, H, Data);
+  X (Data, (CONST UINT64 *)M, H);
 }
 
 STATIC
@@ -136,13 +136,13 @@ Stage2 (
   IN CONST UINT8           *Data
   )
 {
-  UINT512  M;
+  UINT64  M[8];
 
-  CopyMem (&M, Data, sizeof (M));
-  G (&Context->H, &Context->N, (CONST UINT8 *)&M);
+  CopyMem (M, Data, sizeof (M));
+  G (Context->H, Context->N, (CONST UINT8 *)M);
 
-  Add512 (&Context->N, &Buffer512, &Context->N);
-  Add512 (&Context->Sigma, &M, &Context->Sigma);
+  Add512 (Context->N, Buffer512, Context->N);
+  Add512 (Context->Sigma, M, Context->Sigma);
 }
 
 STATIC
@@ -151,28 +151,28 @@ Stage3 (
   IN OUT STREEBOG_CONTEXT  *Context
   )
 {
-  UINT512  Buf = {
-    { 0 }
+  UINT64  Buf[8] = {
+    0
   };
 
-  Buf.QWORD[0] = Context->BufSize << 3;
+  Buf[0] = Context->BufSize << 3;
 
   Pad (Context);
 
-  G (&Context->H, &Context->N, (CONST UINT8 *)Context->Buffer);
+  G (Context->H, Context->N, (CONST UINT8 *)Context->Buffer);
 
-  Add512 (&Context->N, &Buf, &Context->N);
+  Add512 (Context->N, Buf, Context->N);
   Add512 (
-    &Context->Sigma,
-    (CONST UINT512 *)&Context->Buffer[0],
-    &Context->Sigma
+    Context->Sigma,
+    (CONST UINT64 *)Context->Buffer,
+    Context->Sigma
     );
 
-  G (&Context->H, &Buffer0, (CONST UINT8 *)&Context->N);
+  G (Context->H, Buffer0, (CONST UINT8 *)Context->N);
 
-  G (&Context->H, &Buffer0, (CONST UINT8 *)&Context->Sigma);
+  G (Context->H, Buffer0, (CONST UINT8 *)Context->Sigma);
 
-  CopyMem (&Context->Hash, &Context->H, sizeof (Context->H));
+  CopyMem (Context->Hash, Context->H, sizeof (Context->H));
 }
 
 STATIC
@@ -238,11 +238,11 @@ GOST34112012Final (
 
   if (Context->DigestSize == STREEBOG256_DIGEST_SIZE) {
     for (Index = 0; Index < STREEBOG_BYTE_COUNT / 2; ++Index) {
-      Digest[Index] = ((UINT8 *)&Context->Hash.QWORD[4])[Index];
+      Digest[Index] = ((UINT8 *)&Context->Hash[4])[Index];
     }
   } else {
     for (Index = 0; Index < STREEBOG_BYTE_COUNT; ++Index) {
-      Digest[Index] = ((UINT8 *)&Context->Hash.QWORD[0])[Index];
+      Digest[Index] = ((UINT8 *)&Context->Hash[0])[Index];
     }
   }
 }
