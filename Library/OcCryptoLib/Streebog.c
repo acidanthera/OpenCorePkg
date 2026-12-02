@@ -1,0 +1,296 @@
+/** @file
+  Copyright (c) 2013, Alexey Degtyarev <alexey@renatasystems.org>. All rights reserved.
+  Copyright (c) 2022, Maxim Kuznetsov. All rights reserved.
+  Copyright (c) 2024, PMheart. All rights reserved.
+  Copyright (c) 2026, ilikesn0w. All rights reserved.
+  SPDX-License-Identifier: BSD-2-Clause
+**/
+
+#ifdef OC_CRYPTO_SUPPORTS_STREEBOG
+
+#include "CryptoInternal.h"
+#include "Streebog.h"
+
+STATIC
+VOID
+GOST34112012Init (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  IN CONST UINT32          DigestSize
+  )
+{
+  UINTN   Index;
+  UINT64  InitValue;
+
+  ZeroMem (Context, sizeof (*Context));
+  Context->DigestSize = DigestSize;
+
+  if (DigestSize == STREEBOG256_DIGEST_SIZE) {
+    InitValue = 0x0101010101010101ULL;
+  } else {
+    InitValue = 0x00ULL;
+  }
+
+  for (Index = 0; Index < STREEBOG_QWORD_COUNT; Index++) {
+    Context->H[Index] = InitValue;
+  }
+}
+
+STATIC
+VOID
+Pad (
+  IN OUT STREEBOG_CONTEXT  *Context
+  )
+{
+  if (Context->BufSize > STREEBOG_BYTE_COUNT - 1) {
+    return;
+  }
+
+  ZeroMem (&Context->Buffer[Context->BufSize], sizeof (Context->Buffer) - Context->BufSize);
+
+  Context->Buffer[Context->BufSize] = 0x01;
+}
+
+STATIC
+VOID
+Add512 (
+  IN  CONST UINT64  X[8],
+  IN  CONST UINT64  Y[8],
+  OUT UINT64        R[8]
+  )
+{
+  UINTN   Index;
+  UINT32  CF;
+
+  CF = 0;
+  for (Index = 0; Index < STREEBOG_QWORD_COUNT; Index++) {
+    CONST UINT64  Left = X[Index];
+    UINT64        Sum;
+
+    Sum = Left + Y[Index] + CF;
+    if (Sum != Left) {
+      CF = (Sum < Left);
+    }
+
+    R[Index] = Sum;
+  }
+}
+
+STATIC
+VOID
+G (
+  IN OUT UINT64    H[8],
+  IN CONST UINT64  N[8],
+  IN CONST UINT8   *M
+  )
+{
+  UINT64  Data[8];
+  UINT64  Ki[8];
+  UINTN   Index;
+
+  XLPS (H, N, Data);
+
+  CopyMem (Ki, Data, sizeof (Ki));
+  XLPS (Ki, (CONST UINT64 *)M, Data);
+
+  for (Index = 0; Index < 11; Index++) {
+    ROUND (Index, Ki, Data);
+  }
+
+  XLPS (Ki, C[11], Ki);
+  X (Ki, Data, Data);
+
+  X (Data, H, Data);
+  X (Data, (CONST UINT64 *)M, H);
+}
+
+STATIC
+VOID
+Stage2 (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  IN CONST UINT8           *Data
+  )
+{
+  UINT64  M[8];
+
+  CopyMem (M, Data, sizeof (M));
+  G (Context->H, Context->N, (CONST UINT8 *)M);
+
+  Add512 (Context->N, Buffer512, Context->N);
+  Add512 (Context->Sigma, M, Context->Sigma);
+}
+
+STATIC
+VOID
+Stage3 (
+  IN OUT STREEBOG_CONTEXT  *Context
+  )
+{
+  UINT64  Buf[8] = {
+    0
+  };
+
+  Buf[0] = Context->BufSize << 3;
+
+  Pad (Context);
+
+  G (Context->H, Context->N, (CONST UINT8 *)Context->Buffer);
+
+  Add512 (Context->N, Buf, Context->N);
+  Add512 (
+    Context->Sigma,
+    (CONST UINT64 *)Context->Buffer,
+    Context->Sigma
+    );
+
+  G (Context->H, Buffer0, (CONST UINT8 *)Context->N);
+
+  G (Context->H, Buffer0, (CONST UINT8 *)Context->Sigma);
+
+  CopyMem (Context->Hash, Context->H, sizeof (Context->H));
+}
+
+STATIC
+VOID
+GOST34112012Update (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  IN CONST UINT8           *Data,
+  IN UINTN                 Length
+  )
+{
+  UINTN  ChunkSize;
+
+  if (Context->BufSize > 0) {
+    ChunkSize = STREEBOG_BYTE_COUNT - Context->BufSize;
+    if (ChunkSize > Length) {
+      ChunkSize = Length;
+    }
+
+    CopyMem (&Context->Buffer[Context->BufSize], Data, ChunkSize);
+
+    Context->BufSize += (UINT32)ChunkSize;
+    Length           -= ChunkSize;
+    Data             += ChunkSize;
+
+    if (Context->BufSize == STREEBOG_BYTE_COUNT) {
+      Stage2 (Context, Context->Buffer);
+
+      Context->BufSize = 0;
+    }
+  }
+
+  while (Length > STREEBOG_BYTE_COUNT - 1) {
+    Stage2 (Context, Data);
+
+    Data   += STREEBOG_BYTE_COUNT;
+    Length -= STREEBOG_BYTE_COUNT;
+  }
+
+  if (Length) {
+    CopyMem (Context->Buffer, Data, Length);
+    Context->BufSize = (UINT32)Length;
+  }
+}
+
+STATIC
+VOID
+GOST34112012Final (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  OUT UINT8                *Digest
+  )
+{
+  Stage3 (Context);
+
+  Context->BufSize = 0;
+
+  if (Context->DigestSize == STREEBOG256_DIGEST_SIZE) {
+    CopyMem (Digest, &Context->Hash[4], STREEBOG256_DIGEST_SIZE);
+  } else {
+    CopyMem (Digest, &Context->Hash[0], STREEBOG512_DIGEST_SIZE);
+  }
+}
+
+VOID
+Streebog256Init (
+  IN OUT STREEBOG_CONTEXT  *Context
+  )
+{
+  GOST34112012Init (Context, STREEBOG256_DIGEST_SIZE);
+}
+
+VOID
+Streebog256Update (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  IN CONST UINT8           *Data,
+  IN UINTN                 Length
+  )
+{
+  GOST34112012Update (Context, Data, Length);
+}
+
+VOID
+Streebog256Final (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  OUT UINT8                *Digest
+  )
+{
+  GOST34112012Final (Context, Digest);
+}
+
+VOID
+Streebog256 (
+  IN CONST UINT8  *Data,
+  OUT UINT8       *Digest,
+  IN UINTN        Length
+  )
+{
+  STREEBOG_CONTEXT  Context;
+
+  Streebog256Init (&Context);
+  Streebog256Update (&Context, Data, Length);
+  Streebog256Final (&Context, Digest);
+  SecureZeroMem (&Context, sizeof (Context));
+}
+
+VOID
+Streebog512Init (
+  IN OUT STREEBOG_CONTEXT  *Context
+  )
+{
+  GOST34112012Init (Context, STREEBOG512_DIGEST_SIZE);
+}
+
+VOID
+Streebog512Update (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  IN CONST UINT8           *Data,
+  IN UINTN                 Length
+  )
+{
+  GOST34112012Update (Context, Data, Length);
+}
+
+VOID
+Streebog512Final (
+  IN OUT STREEBOG_CONTEXT  *Context,
+  OUT UINT8                *Digest
+  )
+{
+  GOST34112012Final (Context, Digest);
+}
+
+VOID
+Streebog512 (
+  IN CONST UINT8  *Data,
+  OUT UINT8       *Digest,
+  IN UINTN        Length
+  )
+{
+  STREEBOG_CONTEXT  Context;
+
+  Streebog512Init (&Context);
+  Streebog512Update (&Context, Data, Length);
+  Streebog512Final (&Context, Digest);
+  SecureZeroMem (&Context, sizeof (Context));
+}
+
+#endif // OC_CRYPTO_SUPPORTS_STREEBOG
