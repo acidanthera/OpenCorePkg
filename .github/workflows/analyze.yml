@@ -11,13 +11,20 @@ env:
   PROJECT_TYPE: UEFI
 
 jobs:
+  # macOS hosted runners are sometimes not acquired due to capacity constraints.
+  # The jobs below fall back to other macOS images, arm64 first, then Intel.
+  # Each one only runs if no previous job passed, and
+  # analyze-shell-scripts-result fails if none of them did.
   analyze-shell-scripts:
     name: Shell Scripts
     runs-on: macos-latest
-    env:
+    continue-on-error: true
+    outputs: &shell-outputs
+      passed: ${{ steps.result.outputs.passed }}
+    env: &shell-env
       JOB_TYPE: ANALYZE
       HOMEBREW_NO_INSTALL_CLEANUP: 1
-    steps:
+    steps: &shell-steps
       - uses: actions/checkout@v6
 
       # Due to brew adopting PEP 668 https://github.com/orgs/Homebrew/discussions/3404 pip installs should be in a Python venv
@@ -61,6 +68,62 @@ jobs:
                 inside        {gsub ("\t", "", $0); printf $0; next}
                               {print}' "${File}" > "${File}.tmp" && mv "${File}.tmp" "${File}"
           if [ "$(git diff ${File})" != '' ]; then echo "Not in Xcode style or not in alphabetical order!!"; exit 1 ; fi
+
+      - name: Mark analysis as done
+        id: result
+        run: echo "passed=true" >> "$GITHUB_OUTPUT"
+
+  analyze-shell-scripts-26:
+    name: Shell Scripts (macos-26)
+    needs: [analyze-shell-scripts]
+    if: &shell-fallback ${{ !cancelled() && !contains(needs.*.outputs.passed, 'true') }}
+    runs-on: macos-26
+    continue-on-error: true
+    outputs: *shell-outputs
+    env: *shell-env
+    steps: *shell-steps
+
+  analyze-shell-scripts-15:
+    name: Shell Scripts (macos-15)
+    needs: [analyze-shell-scripts, analyze-shell-scripts-26]
+    if: *shell-fallback
+    runs-on: macos-15
+    continue-on-error: true
+    outputs: *shell-outputs
+    env: *shell-env
+    steps: *shell-steps
+
+  analyze-shell-scripts-26-intel:
+    name: Shell Scripts (macos-26-intel)
+    needs: [analyze-shell-scripts, analyze-shell-scripts-26, analyze-shell-scripts-15]
+    if: *shell-fallback
+    runs-on: macos-26-intel
+    continue-on-error: true
+    outputs: *shell-outputs
+    env: *shell-env
+    steps: *shell-steps
+
+  analyze-shell-scripts-15-intel:
+    name: Shell Scripts (macos-15-intel)
+    needs: [analyze-shell-scripts, analyze-shell-scripts-26, analyze-shell-scripts-15, analyze-shell-scripts-26-intel]
+    if: *shell-fallback
+    runs-on: macos-15-intel
+    continue-on-error: true
+    outputs: *shell-outputs
+    env: *shell-env
+    steps: *shell-steps
+
+  analyze-shell-scripts-result:
+    name: Shell Scripts Result
+    needs: [analyze-shell-scripts, analyze-shell-scripts-26, analyze-shell-scripts-15, analyze-shell-scripts-26-intel, analyze-shell-scripts-15-intel]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check that one Shell Scripts analysis passed
+        if: ${{ !contains(needs.*.outputs.passed, 'true') }}
+        run: |
+          echo "::error::Shell Scripts analysis did not pass on any runner"
+          exit 1
 
   analyze-python-scripts:
     name: Python Scripts
