@@ -25,6 +25,8 @@ jobs:
     continue-on-error: true
     permissions: &macos-permissions
       contents: write
+      id-token: write
+      attestations: write
     outputs: &macos-outputs
       built: ${{ steps.result.outputs.built }}
     env: &macos-env
@@ -49,13 +51,46 @@ jobs:
       - run: ./build_duet.tool
       - run: ./build_oc.tool
 
+      - name: Generate SHA256 checksums
+        working-directory: Binaries
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "::error::No zip files found in Binaries"
+            exit 1
+          fi
+          rm -f SHA256SUMS.txt
+          for f in "${zips[@]}"; do
+            shasum -a 256 "$f" > "$f.sha256"
+            cat "$f.sha256" >> SHA256SUMS.txt
+          done
+          {
+            echo "### SHA256 checksums"
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat SHA256SUMS.txt
+
       - name: Upload to Artifacts
         uses: actions/upload-artifact@v6
         with:
           name: macOS XCODE5 Artifacts
           overwrite: true
-          path: Binaries/*.zip
-      - name: Upload to Release
+          path: |
+            Binaries/*.zip
+            Binaries/*.sha256
+            Binaries/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        if: github.event_name == 'release'
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-checksums: Binaries/SHA256SUMS.txt
+
+      - name: Upload zips to Release
         if: github.event_name == 'release'
         uses: svenstaro/upload-release-action@04733e069f2d7f7f0b4aebc4fbdbce8613b03ccd # v2.9.0
         with:
@@ -63,6 +98,26 @@ jobs:
           file: Binaries/*.zip
           tag: ${{ github.ref }}
           file_glob: true
+          overwrite: true
+
+      - name: Upload checksums to Release
+        if: github.event_name == 'release'
+        uses: svenstaro/upload-release-action@04733e069f2d7f7f0b4aebc4fbdbce8613b03ccd # v2.9.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: Binaries/*.sha256
+          tag: ${{ github.ref }}
+          file_glob: true
+          overwrite: true
+
+      - name: Upload SHA256SUMS.txt to Release
+        if: github.event_name == 'release'
+        uses: svenstaro/upload-release-action@04733e069f2d7f7f0b4aebc4fbdbce8613b03ccd # v2.9.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: Binaries/SHA256SUMS.txt
+          asset_name: SHA256SUMS.txt
+          tag: ${{ github.ref }}
           overwrite: true
 
       - name: Mark build as done
