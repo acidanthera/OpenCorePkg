@@ -1,0 +1,6 @@
+# Public keys trusted to sign SHA256SUMS.txt of OpenCorePkg releases.
+# Format (see ALLOWED SIGNERS in ssh-keygen(1)), one key per line:
+#   <name> namespaces="opencorepkg-release" <key-type> <public-key>
+# Example:
+#   maintainer@example namespaces="opencorepkg-release" ssh-ed25519 AAAA...
+# Only add keys through a reviewed pull request.
