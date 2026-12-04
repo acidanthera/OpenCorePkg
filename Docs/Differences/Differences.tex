@@ -1,7 +1,7 @@
 \documentclass[]{article}
 %DIF LATEXDIFF DIFFERENCE FILE
 %DIF DEL PreviousConfiguration.tex   Sat Oct 31 16:00:52 2026
-%DIF ADD ../Configuration.tex        Wed Dec  2 12:56:12 2026
+%DIF ADD ../Configuration.tex        Fri Dec  4 20:07:41 2026
 
 \usepackage{lmodern}
 \usepackage{amssymb,amsmath}
@@ -4232,7 +4232,7 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{OCAE} --- OcAppleEventLib
   \item \texttt{OCAK} --- OcAppleKernelLib
   \item \texttt{OCAU} --- OcAudioLib
-  \item \texttt{OCA} ---- OcAcpiLib
+  \item \texttt{OCA} ---\DIFdelbegin \DIFdel{-}\DIFdelend  OcAcpiLib
   \item \texttt{OCBP} --- OcAppleBootPolicyLib
   \item \texttt{OCB} --- OcBootManagementLib
   \item \texttt{OCLBT} --- OcBlitLib
@@ -4267,7 +4267,8 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{OCSMC} --- OcSmcLib
   \item \texttt{OCST} --- OcStorageLib
   \item \texttt{OCS} --- OcSerializedLib
-  \item \texttt{OCTPL} --- OcTemplateLib
+  \item \DIFaddbegin \texttt{\DIFadd{OCSTI}} \DIFadd{--- OcSimpleTextInputLib
+  }\item \DIFaddend \texttt{OCTPL} --- OcTemplateLib
   \item \texttt{OCUC} --- OcUnicodeCollationLib
   \item \texttt{OCUT} --- OcAppleUserInterfaceThemeLib
   \item \texttt{OCVAR} --- OcVariableLib
@@ -8272,7 +8273,27 @@ OpenCore is installed, in order for the \texttt{Launchd.command} script to work 
   optionally be modified in combination with \texttt{PointerSpeedDiv}, according to user
   preference, to achieve customised mouse movement scaling.
 
-\end{enumerate}
+\DIFaddbegin \item
+  \texttt{\DIFadd{SimpleTextInputEx}}\\
+  \textbf{\DIFadd{Type}}\DIFadd{: }\texttt{\DIFadd{plist\ string}}\\
+  \textbf{\DIFadd{Failsafe}}\DIFadd{: }\texttt{\DIFadd{Disabled}}\\
+  \textbf{\DIFadd{Description}}\DIFadd{: Determine whether the OpenCore builtin or the OEM SimpleTextInputEx protocol is used.
+}
+
+  \DIFadd{Useful on Macs for making related features work, such as the }\texttt{\DIFadd{edit}} \DIFadd{command in the Shell.
+}
+
+  \emph{\DIFadd{Note}}\DIFadd{: Some Macs may experience input delay if }\texttt{\DIFadd{DirectGopRendering}} \DIFadd{is disabled.
+}
+
+  \begin{itemize}
+  \tightlist
+  \item \texttt{\DIFadd{Disabled}} \DIFadd{--- Do nothing.
+  }\item \texttt{\DIFadd{Install}} \DIFadd{--- Try to install OpenCore's builtin implementation, if no vendor one.
+  }\item \texttt{\DIFadd{Override}} \DIFadd{--- Uninstall all }\texttt{\DIFadd{SimpleTextInputEx}} \DIFadd{instances and try to install OpenCore's builtin implementation.
+  }\end{itemize}
+
+\DIFaddend \end{enumerate}
 
 \subsection{Audio Properties}\label{uefiaudioprops}
 
