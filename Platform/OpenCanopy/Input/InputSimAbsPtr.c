@@ -367,7 +367,7 @@ GuiPointerConstruct (
 
   Status = EFI_UNSUPPORTED;
   if (Context.AppleEvent != NULL) {
-    if (Context.AppleEvent->Revision >= APPLE_EVENT_PROTOCOL_REVISION) {
+    if (Context.AppleEvent->Revision >= APPLE_EVENT_PROTOCOL_REVISION_MINIMUM) {
       Dimension.Horizontal = (INT32)DefaultX;
       Dimension.Vertical   = (INT32)DefaultY;
       Context.AppleEvent->SetCursorPosition (

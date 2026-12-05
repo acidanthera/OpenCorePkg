@@ -424,13 +424,6 @@ OcShrinkMemoryMap (
     SizeFromDescToEnd -= DescriptorSize;
   }
 
-  //
-  // Handle last entries if they were merged.
-  //
-  if (HasEntriesToRemove) {
-    *MemoryMapSize += DescriptorSize;
-  }
-
   return EFI_SUCCESS;
 }
 
@@ -489,13 +482,6 @@ OcDeduplicateDescriptors (
 
     Desc = NEXT_MEMORY_DESCRIPTOR (Desc, DescriptorSize);
     --EntriesToGo;
-  }
-
-  //
-  // Handle last entries if they were deduplicated.
-  //
-  if (HasEntriesToRemove) {
-    ++(*EntryCount);
   }
 
   return Status;

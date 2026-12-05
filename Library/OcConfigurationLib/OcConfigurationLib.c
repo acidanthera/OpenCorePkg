@@ -787,6 +787,7 @@ OC_SCHEMA
   OC_SCHEMA_INTEGER_IN ("PointerPollMin",                 OC_GLOBAL_CONFIG, Uefi.AppleInput.PointerPollMin),
   OC_SCHEMA_INTEGER_IN ("PointerSpeedDiv",                OC_GLOBAL_CONFIG, Uefi.AppleInput.PointerSpeedDiv),
   OC_SCHEMA_INTEGER_IN ("PointerSpeedMul",                OC_GLOBAL_CONFIG, Uefi.AppleInput.PointerSpeedMul),
+  OC_SCHEMA_STRING_IN ("SimpleTextInputEx",               OC_GLOBAL_CONFIG, Uefi.AppleInput.SimpleTextInputEx),
 };
 
 STATIC

@@ -1,7 +1,7 @@
 \documentclass[]{article}
 %DIF LATEXDIFF DIFFERENCE FILE
-%DIF DEL PreviousConfiguration.tex   Sun May  3 11:04:53 2026
-%DIF ADD ../Configuration.tex        Sun Sep 13 15:44:57 2026
+%DIF DEL PreviousConfiguration.tex   Sat Oct 31 16:00:52 2026
+%DIF ADD ../Configuration.tex        Fri Dec  4 20:07:41 2026
 
 \usepackage{lmodern}
 \usepackage{amssymb,amsmath}
@@ -161,7 +161,7 @@
 
        \vspace{0.2in}
 
-       Reference Manual (1.0\DIFdelbegin \DIFdel{.7}\DIFdelend \DIFaddbegin \DIFadd{.8}\DIFaddend )
+       Reference Manual (1.0\DIFdelbegin \DIFdel{.8}\DIFdelend \DIFaddbegin \DIFadd{.9}\DIFaddend )
 
        \vspace{0.2in}
 
@@ -1891,7 +1891,7 @@ To view their current state, use the \texttt{pmset -g} command in Terminal.
     \href{https://github.com/apple-oss-distributions/xnu/blob/rel/xnu-792/osfmk/i386/pmap.c#L1204}{frees low memory},
     this may result in use-after-free errors and various kinds of kernel panics at boot time.
     The issue was \href{https://github.com/apple-oss-distributions/xnu/blob/rel/xnu-1699/osfmk/i386/i386_vm_init.c#L450}{fixed}
-    in Mac OS X 10.7 kernel. 
+    in Mac OS X 10.7 kernel.
   \end{itemize}
 
   To workaround these limitations, this quirk applies memory attribute table
@@ -4232,7 +4232,7 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{OCAE} --- OcAppleEventLib
   \item \texttt{OCAK} --- OcAppleKernelLib
   \item \texttt{OCAU} --- OcAudioLib
-  \item \texttt{OCA} ---- OcAcpiLib
+  \item \texttt{OCA} ---\DIFdelbegin \DIFdel{-}\DIFdelend  OcAcpiLib
   \item \texttt{OCBP} --- OcAppleBootPolicyLib
   \item \texttt{OCB} --- OcBootManagementLib
   \item \texttt{OCLBT} --- OcBlitLib
@@ -4246,7 +4246,8 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{OCFS} --- OcFileLib
   \item \texttt{OCFV} --- OcFirmwareVolumeLib
   \item \texttt{OCHS} --- OcHashServicesLib
-  \item \texttt{OCI4} --- OcAppleImg4Lib
+  \item \DIFaddbegin \texttt{\DIFadd{OCHII}} \DIFadd{--- OcHiiDatabaseLib, OcHiiServicesLib
+  }\item \DIFaddend \texttt{OCI4} --- OcAppleImg4Lib
   \item \texttt{OCIC} --- OcImageConversionLib
   \item \texttt{OCII} --- OcInputLib
   \item \texttt{OCJS} --- OcApfsLib
@@ -4266,7 +4267,8 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{OCSMC} --- OcSmcLib
   \item \texttt{OCST} --- OcStorageLib
   \item \texttt{OCS} --- OcSerializedLib
-  \item \texttt{OCTPL} --- OcTemplateLib
+  \item \DIFaddbegin \texttt{\DIFadd{OCSTI}} \DIFadd{--- OcSimpleTextInputLib
+  }\item \DIFaddend \texttt{OCTPL} --- OcTemplateLib
   \item \texttt{OCUC} --- OcUnicodeCollationLib
   \item \texttt{OCUT} --- OcAppleUserInterfaceThemeLib
   \item \texttt{OCVAR} --- OcVariableLib
@@ -5255,7 +5257,12 @@ troubleshooting:
 \begin{itemize}
 \tightlist
 \item
-  \texttt{7C436110-AB2A-4BBB-A880-FE41995C9F82:boot-args}
+  \DIFaddbegin \texttt{\DIFadd{7C436110-AB2A-4BBB-A880-FE41995C9F82:AppleOTARecoveryServerAddress}}
+  \break
+  \DIFadd{Specifies which server SlingShot will use to download macOS.
+  If it is missing, SlingShot will automatically set it to }\texttt{\DIFadd{osrecovery.apple.com}}
+\item
+  \DIFaddend \texttt{7C436110-AB2A-4BBB-A880-FE41995C9F82:boot-args}
   \break
   Kernel arguments, used to pass configuration to Apple kernel and drivers.
   There are many arguments, which may be found by looking for the use of
@@ -6845,8 +6852,8 @@ scaled accordingly for other levels.
   \item \texttt{AppleRecv} --- Apple Recovery OS (128x128).
   \item \texttt{AppleTM} --- Apple Time Machine (128x128).
   \item \texttt{Windows} --- Windows (128x128).
-  \item \DIFaddbegin \texttt{\DIFadd{OpticalDrive}} \DIFadd{--- Optical disc drive (128x128).
-  }\item \DIFaddend \texttt{Other} --- Custom entry (see \texttt{Entries}, 128x128).
+  \item \texttt{OpticalDrive} --- Optical disc drive (128x128).
+  \item \texttt{Other} --- Custom entry (see \texttt{Entries}, 128x128).
   \item \texttt{ResetNVRAM} --- Reset NVRAM system action or tool (128x128).
   \item \texttt{Shell} --- Entry with UEFI Shell name for e.g. \texttt{OpenShell} (128x128).
   \item \texttt{Tool} --- Any other tool (128x128).
@@ -7219,7 +7226,7 @@ The below configuration options may be specified in the \texttt{Arguments} secti
 \emph{Note}: There is no problem if configuration options within \texttt{<Arguments>...</Arguments>} are given on
 multiple lines, and option values enclosed within quotes can also span multiple lines. This applies to all drivers
 which use OpenCore argument parsing, and can be particularly convenient when multiple long options such as \texttt{uri},
-\texttt{static4} and particularly \texttt{enroll-cert} may be needed.  
+\texttt{static4} and particularly \texttt{enroll-cert} may be needed.
 
 \begin{itemize}
   \item \texttt{aux} - Boolean flag, enabled if present. \medskip
@@ -8266,7 +8273,27 @@ OpenCore is installed, in order for the \texttt{Launchd.command} script to work 
   optionally be modified in combination with \texttt{PointerSpeedDiv}, according to user
   preference, to achieve customised mouse movement scaling.
 
-\end{enumerate}
+\DIFaddbegin \item
+  \texttt{\DIFadd{SimpleTextInputEx}}\\
+  \textbf{\DIFadd{Type}}\DIFadd{: }\texttt{\DIFadd{plist\ string}}\\
+  \textbf{\DIFadd{Failsafe}}\DIFadd{: }\texttt{\DIFadd{Disabled}}\\
+  \textbf{\DIFadd{Description}}\DIFadd{: Determine whether the OpenCore builtin or the OEM SimpleTextInputEx protocol is used.
+}
+
+  \DIFadd{Useful on Macs for making related features work, such as the }\texttt{\DIFadd{edit}} \DIFadd{command in the Shell.
+}
+
+  \emph{\DIFadd{Note}}\DIFadd{: Some Macs may experience input delay if }\texttt{\DIFadd{DirectGopRendering}} \DIFadd{is disabled.
+}
+
+  \begin{itemize}
+  \tightlist
+  \item \texttt{\DIFadd{Disabled}} \DIFadd{--- Do nothing.
+  }\item \texttt{\DIFadd{Install}} \DIFadd{--- Try to install OpenCore's builtin implementation, if no vendor one.
+  }\item \texttt{\DIFadd{Override}} \DIFadd{--- Uninstall all }\texttt{\DIFadd{SimpleTextInputEx}} \DIFadd{instances and try to install OpenCore's builtin implementation.
+  }\end{itemize}
+
+\DIFaddend \end{enumerate}
 
 \subsection{Audio Properties}\label{uefiaudioprops}
 
@@ -8499,14 +8526,13 @@ OpenCore is installed, in order for the \texttt{Launchd.command} script to work 
   \texttt{Enabled}\\
   \textbf{Type}: \texttt{plist\ boolean}\\
   \textbf{Failsafe}: \texttt{false}\\
-  \textbf{Description}: If \texttt{false} this driver entry will be ignored\DIFaddbegin \DIFadd{.
-}
+  \textbf{Description}: If \texttt{false} this driver entry will be ignored.
 
 \item
-  \texttt{\DIFadd{HideVerbose}}\\
-  \textbf{\DIFadd{Type}}\DIFadd{: }\texttt{\DIFadd{plist\ boolean}}\\
-  \textbf{\DIFadd{Failsafe}}\DIFadd{: }\texttt{\DIFadd{false}}\\
-  \textbf{\DIFadd{Description}}\DIFadd{: If }\texttt{\DIFadd{true}} \DIFadd{text output for this driver will be disabled}\DIFaddend .
+  \texttt{HideVerbose}\\
+  \textbf{Type}: \texttt{plist\ boolean}\\
+  \textbf{Failsafe}: \texttt{false}\\
+  \textbf{Description}: If \texttt{true} text output for this driver will be disabled.
 
 \item
   \texttt{LoadEarly}\\
@@ -9758,9 +9784,16 @@ requires several steps and careful configuration of certain settings as explaine
   can be found in various articles, such as \href{https://habr.com/en/post/273497}{this one},
   and are out of the scope of this document. If Windows is needed one
   will also need to add the
-  \href{http://go.microsoft.com/fwlink/?LinkID=321192}{Microsoft Windows Production CA 2011}.
-  To launch option ROMs or to use signed Linux drivers if not using a user build of Shim,
-  \href{http://go.microsoft.com/fwlink/?LinkId=321194}{Microsoft UEFI Driver Signing CA} will also be needed.
+  \DIFdelbegin %DIFDELCMD < \href{http://go.microsoft.com/fwlink/?LinkID=321192}{%%%
+\DIFdel{Microsoft }\DIFdelend \DIFaddbegin \href{https://go.microsoft.com/fwlink/?linkid=2239776}{\DIFaddend Windows \DIFdelbegin \DIFdel{Production }\DIFdelend \DIFaddbegin \DIFadd{UEFI }\DIFaddend CA \DIFdelbegin \DIFdel{2011}\DIFdelend \DIFaddbegin \DIFadd{2023}\DIFaddend }.
+  To launch option ROMs\DIFdelbegin \DIFdel{or to }\DIFdelend \DIFaddbegin \DIFadd{, the
+  }\href{https://go.microsoft.com/fwlink/?linkid=2284009}{\DIFadd{Microsoft Option ROM UEFI CA 2023}} \DIFadd{will also be needed.
+  To }\DIFaddend use signed Linux drivers if not using a user build of Shim,
+  \DIFdelbegin %DIFDELCMD < \href{http://go.microsoft.com/fwlink/?LinkId=321194}{%%%
+\DIFdelend \DIFaddbegin \href{https://go.microsoft.com/fwlink/?linkid=2239872}{\DIFaddend Microsoft UEFI \DIFdelbegin \DIFdel{Driver Signing }\DIFdelend CA \DIFaddbegin \DIFadd{2023}\DIFaddend } will \DIFdelbegin \DIFdel{also be needed }\DIFdelend \DIFaddbegin \DIFadd{be needed as well.
+}
+
+  \emph{\DIFadd{Note}}\DIFadd{: The }\texttt{\DIFadd{Microsoft CA 2011}} \DIFadd{certificates expired in 2026 and }\textbf{\DIFadd{SHOULD NOT}} \DIFadd{be used anymore}\DIFaddend .
 \item Password-protect changing firmware settings to ensure that UEFI Secure Boot
   cannot be disabled without the user's knowledge.
 \end{enumerate}
