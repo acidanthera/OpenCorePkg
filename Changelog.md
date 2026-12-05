@@ -7,6 +7,7 @@ OpenCore Changelog
 - Fixed legacy IOHIDSystem kext linkage handling when injecting into prelinked kernel collections
 - Added SlingKicker tool, thx @ilikesn0w
 - Added SimpleTextInputEx protocol on top of AppleEvent, thx @ilikesn0w
+- Fixed OpenCanopy compatibility with older AppleEvent from Mac Firmware, thx @ilikesn0w
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
