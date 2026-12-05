@@ -484,13 +484,6 @@ OcDeduplicateDescriptors (
     --EntriesToGo;
   }
 
-  //
-  // Handle last entries if they were deduplicated.
-  //
-  if (HasEntriesToRemove) {
-    ++(*EntryCount);
-  }
-
   return Status;
 }
 
