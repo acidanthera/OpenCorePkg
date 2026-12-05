@@ -257,9 +257,9 @@ DataHubSetDeviceColors (
   IN CONST CHAR8            *ChassisType
   )
 {
-  OC_DEVICE_COLORS_CONTEXT  Colors;
-  BOOLEAN                   IsRack;
-  BOOLEAN                   IsTower;
+  APPLE_DEVICE_COLORS  Colors;
+  BOOLEAN              IsRack;
+  BOOLEAN              IsTower;
 
   if ((ChassisType == NULL) || (ChassisType[0] == '\0')) {
     return;
@@ -274,7 +274,7 @@ DataHubSetDeviceColors (
 
   ZeroMem (&Colors, sizeof (Colors));
 
-  Colors.Unknown = 0x0200;
+  Colors.Version = 0x0200;
   Colors.Blue    = 223;
   Colors.Green   = 225;
   Colors.Red     = 225;
