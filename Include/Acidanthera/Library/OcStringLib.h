@@ -754,4 +754,42 @@ OcIsSpaceOrNull (
   CHAR16  Ch
   );
 
+/**
+  Separate ASCII string by the separator.
+
+  @param [in,out] String      String that should be separated.
+                              Note: After the function is called, this
+                              parameter will contain the string up to the separator
+  @param [in]     Separator   Separator.
+  @param [out]    StringAfter String after the separator.
+
+  @retval FALSE No separator in string.
+  @retval TRUE  String was successfully separated.
+**/
+BOOLEAN
+OcAsciiSeparateString (
+  IN OUT CHAR8  *String,
+  IN     CHAR8  Separator,
+  OUT    CHAR8  **StringAfter
+  );
+
+/**
+  Separate Unicode string by the separator.
+
+  @param [in,out] String      String that should be separated.
+                              Note: After the function is called, this
+                              parameter will contain the string up to the separator
+  @param [in]     Separator   Separator.
+  @param [out]    StringAfter String after the separator.
+
+  @retval FALSE No separator in string.
+  @retval TRUE  String was successfully separated.
+**/
+BOOLEAN
+OcUnicodeSeparateString (
+  IN OUT CHAR16  *String,
+  IN     CHAR16  Separator,
+  OUT    CHAR16  **StringAfter
+  );
+
 #endif // OC_STRING_LIB_H

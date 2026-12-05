@@ -33,7 +33,10 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 
 #include <Guid/AppleVariable.h>
 
+#define OC_SYSTEM_PRODUCT_NAME_STRING_SEPARATOR  '@'
+
 STATIC CHAR8  mCurrentSmbiosProductName[OC_OEM_NAME_MAX];
+STATIC CHAR8  *mDataHubChassisType = NULL;
 
 STATIC
 VOID
@@ -158,6 +161,10 @@ OcPlatformUpdateDataHub (
     Data.SmcRevision = &MacInfo->DataHub.SmcRevision[0];
     Data.SmcBranch   = &MacInfo->DataHub.SmcBranch[0];
     Data.SmcPlatform = &MacInfo->DataHub.SmcPlatform[0];
+  }
+
+  if ((mDataHubChassisType != NULL) && (mDataHubChassisType[0] != '\0')) {
+    Data.ChassisType = mDataHubChassisType;
   }
 
   Status = UpdateDataHub (DataHub, &Data, CpuInfo);
@@ -1030,4 +1037,12 @@ OcPlatformIs64BitSupported (
  #else
   #error "Unsupported architecture"
  #endif
+}
+
+VOID
+OcSplitPlatformName (
+  IN OC_GLOBAL_CONFIG  *Config
+  )
+{
+  OcAsciiSeparateString (OC_BLOB_GET (&Config->PlatformInfo.Generic.SystemProductName), OC_SYSTEM_PRODUCT_NAME_STRING_SEPARATOR, &mDataHubChassisType);
 }

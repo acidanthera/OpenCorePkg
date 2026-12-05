@@ -538,3 +538,30 @@ OcIsSpaceOrNull (
 {
   return (Ch == CHAR_NULL) || OcIsSpace (Ch);
 }
+
+BOOLEAN
+OcUnicodeSeparateString (
+  IN OUT CHAR16  *String,
+  IN     CHAR16  Separator,
+  OUT    CHAR16  **StringAfter
+  )
+{
+  CHAR16  *SeparatorPtr;
+
+  ASSERT (String != NULL);
+  ASSERT (Separator != L'\0');
+  ASSERT (StringAfter != NULL);
+
+  //
+  // Check whether string has separator
+  //
+  SeparatorPtr = OcStrChr (String, Separator);
+  if (SeparatorPtr == NULL) {
+    return FALSE;
+  }
+
+  *SeparatorPtr = L'\0';
+  *StringAfter  = SeparatorPtr + 1;
+
+  return TRUE;
+}
