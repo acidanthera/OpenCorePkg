@@ -576,6 +576,7 @@ HmacSha384 (
   IN  CONST UINT8  *Msg,
   IN  UINTN        MsgLen,
   OUT UINT8        *Dest
+  );
 
 VOID
 Streebog256Init (
