@@ -1733,28 +1733,14 @@ OcAppendArgumentsToLoadedImage (
   Launch firmware application.
 
   @param[in] ApplicationGuid  Application GUID identifier in the firmware.
-  @param[in] SetReason        Pass enter reason (specific to Apple BootPicker).
+  @param[in] LoadOptions      LoadOptions that should be given to the image.
 
   @retval error code, should not return.
 **/
 EFI_STATUS
 OcRunFirmwareApplication (
   IN EFI_GUID  *ApplicationGuid,
-  IN BOOLEAN   SetReason
-  );
-
-/**
-  Launch firmware application with LoadOptions.
-
-  @param[in] ApplicationGuid  Application GUID identifier in the firmware.
-  @param[in] Options          LoadOptions that should be given to the image.
-
-  @retval error code, should not return.
-**/
-EFI_STATUS
-OcRunFirmwareApplicationWithLoadOptions (
-  IN EFI_GUID  *ApplicationGuid,
-  IN CHAR16    *Options
+  IN CHAR16    *LoadOptions OPTIONAL
   );
 
 /**
