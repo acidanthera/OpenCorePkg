@@ -250,6 +250,44 @@ SetDataHubEntry (
   return Status;
 }
 
+STATIC
+VOID
+DataHubSetDeviceColors (
+  IN EFI_DATA_HUB_PROTOCOL  *DataHub,
+  IN CONST CHAR8            *ChassisType
+  )
+{
+  APPLE_DEVICE_COLORS  Colors;
+  BOOLEAN              IsRack;
+  BOOLEAN              IsTower;
+
+  if ((ChassisType == NULL) || (ChassisType[0] == '\0')) {
+    return;
+  }
+
+  IsRack  = (AsciiStrCmp (ChassisType, "Rack Mount") == 0);
+  IsTower = (AsciiStrCmp (ChassisType, "Tower") == 0);
+
+  if (!IsRack && !IsTower) {
+    return;
+  }
+
+  ZeroMem (&Colors, sizeof (Colors));
+
+  Colors.Version = 0x0200;
+  Colors.Blue    = 223;
+  Colors.Green   = 225;
+  Colors.Red     = 225;
+
+  if (IsRack) {
+    Colors.Blue++;
+    Colors.Green++;
+    Colors.Red++;
+  }
+
+  DataHubSetAppleMiscData (DataHub, OC_DEVICE_COLORS, &Colors, sizeof (Colors));
+}
+
 EFI_STATUS
 UpdateDataHub (
   IN EFI_DATA_HUB_PROTOCOL  *DataHub,
@@ -257,6 +295,8 @@ UpdateDataHub (
   IN OC_CPU_INFO            *CpuInfo
   )
 {
+  CONST CHAR8  *FinalChassisType;
+
   DataHubSetAppleMiscAscii (DataHub, OC_PLATFORM_NAME, Data->PlatformName);
   DataHubSetAppleMiscUnicode (DataHub, OC_SYSTEM_PRODUCT_NAME, Data->SystemProductName);
   DataHubSetAppleMiscUnicode (DataHub, OC_SYSTEM_SERIAL_NUMBER, Data->SystemSerialNumber);
@@ -287,6 +327,18 @@ UpdateDataHub (
   // without real coprocessor hardware present.
   //
   DataHubSetAppleMiscData (DataHub, OC_COPROCESSOR_VERSION, Data->CoprocessorVersion, sizeof (*Data->CoprocessorVersion));
+  //
+  // Set chassis-type for MacPro7,1 as Tower for default.
+  //
+  if ((AsciiStrCmp (Data->SystemProductName, "MacPro7,1") == 0) && (Data->ChassisType[0] == '\0')) {
+    FinalChassisType = "Tower";
+  } else {
+    FinalChassisType = Data->ChassisType;
+  }
+
+  DataHubSetAppleMiscAscii (DataHub, OC_CHASSIS_TYPE, FinalChassisType);
+
+  DataHubSetDeviceColors (DataHub, FinalChassisType);
 
   return EFI_SUCCESS;
 }

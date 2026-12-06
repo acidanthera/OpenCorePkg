@@ -106,6 +106,26 @@ typedef struct {
   UINT8                        Reserved2[3];
 } APPLE_ROM_RECORD;
 
+//
+// Specifies device icon in About This Mac on macOS 13+.
+// Used in:
+// Every MacBook since 2015 (Space Gray, Silver, Gold, since 2016 also Rose Gold, models manufactured in 2018 have something like Goldv2.
+// Every MacBook Pro since 2016 - Space Gray, Silver.
+// Every MacBook Air since 2018 - Space Gray, Silver, Gold.
+// And as an exception in the Mac Pro 2019 to specify icon (Tower\Rack).
+// Tower: 225, 225, 223
+// Rack:  226, 226, 224
+//
+typedef struct {
+  UINT16    Version; ///< Apple sets to 0x0200
+  UINT16    Reserved0;
+  UINT8     Blue;
+  UINT8     Green;
+  UINT8     Red;
+  UINT8     Reserved1;
+  UINT8     Reserved2[8];
+} APPLE_DEVICE_COLORS;
+
 // gApplePlatformProducerNameGuid
 extern EFI_GUID  gApplePlatformProducerNameGuid;
 
