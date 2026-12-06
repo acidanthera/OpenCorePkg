@@ -11,6 +11,7 @@ OpenCore Changelog
 - Fixed potential incorrect memory map size with RebuildAppleMemoryMap enabled, thx @
 Ersiter
 - Fixed potential incorrect memory map size with SyncRuntimePermissions enabled
+- Added SdCard icon to OpenCanopy, thx @ilikesn0w
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
