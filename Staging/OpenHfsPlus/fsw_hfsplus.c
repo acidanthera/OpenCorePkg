@@ -463,6 +463,17 @@ fsw_hfsplus_vol_mount(struct fsw_hfsplus_volume *v)
     bs = fsw_u32_be_swap(v->vh->blockSize);
     fsw_set_blocksize(v, bs, bs);
 
+    // set up extents overflow B-Tree file (fragments 9 and later of any file);
+    // without it, files in more than 8 fragments stay unreadable:
+    if (fsw_u64_be_swap(v->vh->extentsFile.logicalSize) != 0) {
+        status = fsw_hfsplus_btf_setup(v, kHFSExtentsFileID, &v->vh->extentsFile,
+                                       &v->extf);
+        if (status && v->extf) {
+            fsw_dnode_release((struct fsw_dnode *)v->extf);
+            v->extf = NULL;
+        }
+    }
+
     // set up catalog B-Tree file:
     status = fsw_hfsplus_btf_setup(v, kHFSCatalogFileID, &v->vh->catalogFile,
                                    &v->catf);
@@ -512,6 +523,8 @@ fsw_hfsplus_vol_free(struct fsw_hfsplus_volume *v)
         fsw_free(v->vh);
     if (v->catf)
         fsw_dnode_release((struct fsw_dnode *)v->catf);
+    if (v->extf)
+        fsw_dnode_release((struct fsw_dnode *)v->extf);
 }
 
 static fsw_status_t
@@ -774,6 +787,84 @@ fsw_hfsplus_cat_cmp(HFSPlusBTKey *tk, HFSPlusBTKey *sk)
     return ret;
 }
 
+/**
+ * Compare extents overflow keys: file ID, then fork type, then start block
+ * (the order of the on-disk B-Tree, as in TN1150).
+ * 'tk' (on disk) is big-endian, 'sk' (search key) is in CPU order.
+ */
+static int
+fsw_hfsplus_ext_cmp(HFSPlusBTKey *tk, HFSPlusBTKey *sk)
+{
+    int ret;
+
+    ret = fsw_hfsplus_int_cmp(fsw_u32_be_swap(tk->extKey.fileID), sk->extKey.fileID);
+    if (ret)
+        return ret;
+    ret = fsw_hfsplus_int_cmp(tk->extKey.forkType, sk->extKey.forkType);
+    if (ret)
+        return ret;
+    return fsw_hfsplus_int_cmp(fsw_u32_be_swap(tk->extKey.startBlock), sk->extKey.startBlock);
+}
+
+/**
+ * Find the extent holding logical block 'covered + off' of a file's data fork
+ * in the extents overflow file. 'covered' is the number of blocks described by
+ * the extent records already searched (the first 8 extents are in the catalog
+ * record); each overflow record is keyed by the logical block it starts at.
+ */
+static fsw_status_t
+fsw_hfsplus_get_ext_overflow(struct fsw_hfsplus_volume *v, struct fsw_hfsplus_dnode *d,
+                             struct fsw_extent *e, fsw_u32 covered, fsw_u32 off)
+{
+    BTNodeDescriptor    *btnode;
+    HFSPlusExtentKey    sk;
+    HFSPlusExtentRecord *er;
+    fsw_u32             rec_num, bc;
+    int                 i;
+    fsw_status_t        status;
+
+    status = fsw_alloc(v->extf->bt_ndsz, &btnode);
+    if (status)
+        return status;
+
+    for (;;) {
+        sk.keyLength  = sizeof(HFSPlusExtentKey) - sizeof(sk.keyLength);
+        sk.forkType   = kHFSPlusDataFork;
+        sk.pad        = 0;
+        sk.fileID     = d->g.dnode_id;
+        sk.startBlock = covered;
+
+        status = fsw_hfsplus_bt_search(v->extf, (HFSPlusBTKey *)&sk,
+                                       fsw_hfsplus_ext_cmp, btnode, &rec_num);
+        if (status)
+            break;
+
+        er = (HFSPlusExtentRecord *)fsw_hfsplus_bt_rec_skip_key(
+               fsw_hfsplus_btnode_get_rec(btnode, v->extf->bt_ndsz, rec_num));
+
+        for (i = 0; i < kHFSPlusExtentDensity; i++) {
+            bc = fsw_u32_be_swap((*er)[i].blockCount);
+            if (bc == 0) {
+                status = FSW_NOT_FOUND;
+                goto done;
+            }
+            if (off < bc) {
+                e->type       = FSW_EXTENT_TYPE_PHYSBLOCK;
+                e->phys_start = fsw_u32_be_swap((*er)[i].startBlock) + off;
+                e->log_count  = bc - off;
+                status        = FSW_SUCCESS;
+                goto done;
+            }
+            off     -= bc;
+            covered += bc;
+        }
+    }
+
+done:
+    fsw_free(btnode);
+    return status;
+}
+
 static fsw_status_t
 fsw_hfsplus_get_ext(struct fsw_hfsplus_volume *v, struct fsw_hfsplus_dnode *d,
                     struct fsw_extent *e)
@@ -809,10 +900,12 @@ fsw_hfsplus_get_ext(struct fsw_hfsplus_volume *v, struct fsw_hfsplus_dnode *d,
         off -= bc;
     }
 
-    // FIXME: more than 8 fragments not yet supported!
-    FSW_MSG_ASSERT((FSW_MSGSTR("FswHfsPlus: get_ext: got_here\n")));
+    // more than 8 fragments: the rest are in the extents overflow file
+    // (which never overflows itself)
+    if (d->g.dnode_id == kHFSExtentsFileID || v->extf == NULL)
+        return FSW_UNSUPPORTED;
 
-    return FSW_UNSUPPORTED;
+    return fsw_hfsplus_get_ext_overflow(v, d, e, e->log_start - off, off);
 }
 
 static fsw_status_t
