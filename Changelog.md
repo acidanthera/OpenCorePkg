@@ -12,6 +12,7 @@ OpenCore Changelog
 Ersiter
 - Fixed potential incorrect memory map size with SyncRuntimePermissions enabled
 - Added SdCard icon to OpenCanopy, thx @ilikesn0w
+- Fixed booter patch compatibility with modern UEFI firmware supporting W^X, thx @cook0001
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
