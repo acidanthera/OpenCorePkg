@@ -40,6 +40,8 @@ AppleMapPrepareKernelJump64 (
   )
 {
   CALL_GATE_JUMP  *CallGateJump;
+  BOOLEAN         InterruptState;
+  BOOLEAN         WriteProtected;
 
   //
   // There is no reason to patch the kernel when we do not need it.
@@ -63,6 +65,8 @@ AppleMapPrepareKernelJump64 (
 
   CallGateJump = (VOID *)(UINTN)CallGate;
 
+  OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+
   //
   // Move call gate jump bytes front.
   // Performing this on the EfiBootRt KCG may bork the binary, but right now
@@ -85,6 +89,8 @@ AppleMapPrepareKernelJump64 (
   CallGateJump->Jmp.Command       = 0x25FF;
   CallGateJump->Jmp.Argument      = 0x0;
   CallGateJump->Jmp.Address       = HookAddress;
+
+  OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
 }
 
 STATIC

@@ -337,7 +337,9 @@ ApplyBooterPatch (
   IN     OC_BOOTER_PATCH  *Patch
   )
 {
-  UINT32  ReplaceCount;
+  UINT32   ReplaceCount;
+  BOOLEAN  InterruptState;
+  BOOLEAN  WriteProtected;
 
   if (ImageSize < Patch->Size) {
     DEBUG ((DEBUG_INFO, "OCABC: Image size is even smaller than patch size\n"));
@@ -347,6 +349,8 @@ ApplyBooterPatch (
   if ((Patch->Limit > 0) && (Patch->Limit < ImageSize)) {
     ImageSize = Patch->Limit;
   }
+
+  OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
 
   ReplaceCount = ApplyPatch (
                    Patch->Find,
@@ -359,6 +363,8 @@ ApplyBooterPatch (
                    Patch->Count,
                    Patch->Skip
                    );
+
+  OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
 
   if ((ReplaceCount > 0) && (Patch->Count > 0) && (ReplaceCount != Patch->Count)) {
     DEBUG ((
