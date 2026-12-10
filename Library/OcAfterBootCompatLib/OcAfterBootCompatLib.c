@@ -94,6 +94,48 @@ GetBootCompatContext (
   return &mOcAfterBootCompatContext;
 }
 
+VOID
+OcAbcDisableWriteProtection (
+  OUT BOOLEAN  *InterruptState,
+  OUT BOOLEAN  *WriteProtected
+  )
+{
+  IA32_CR0  Cr0;
+
+  ASSERT (InterruptState != NULL);
+  ASSERT (WriteProtected != NULL);
+
+  *InterruptState = SaveAndDisableInterrupts ();
+  Cr0.UintN       = AsmReadCr0 ();
+
+  if (Cr0.Bits.WP == 1) {
+    *WriteProtected = TRUE;
+    Cr0.Bits.WP     = 0;
+    AsmWriteCr0 (Cr0.UintN);
+  } else {
+    *WriteProtected = FALSE;
+  }
+}
+
+VOID
+OcAbcRestoreWriteProtection (
+  IN BOOLEAN  InterruptState,
+  IN BOOLEAN  WriteProtected
+  )
+{
+  IA32_CR0  Cr0;
+
+  if (WriteProtected) {
+    Cr0.UintN   = AsmReadCr0 ();
+    Cr0.Bits.WP = 1;
+    AsmWriteCr0 (Cr0.UintN);
+  }
+
+  if (InterruptState) {
+    EnableInterrupts ();
+  }
+}
+
 EFI_STATUS
 OcAbcInitialize (
   IN OC_ABC_SETTINGS  *Settings,

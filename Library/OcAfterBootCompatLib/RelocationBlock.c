@@ -385,6 +385,8 @@ AppleRelocationCallGate64 (
 {
   UINT8                 *Payload;
   RELOCATION_CALL_GATE  ReloGate;
+  BOOLEAN               InterruptState;
+  BOOLEAN               WriteProtected;
 
   //
   // Shift kernel arguments back.
@@ -396,7 +398,9 @@ AppleRelocationCallGate64 (
   //
   Payload  = (VOID *)(UINTN)CallGate;
   Payload += ESTIMATED_CALL_GATE_SIZE;
+  OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
   CopyMem (Payload, mAsmRelocationCallGate, sizeof (mAsmRelocationCallGate));
+  OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
 
   //
   // Transition to payload.
