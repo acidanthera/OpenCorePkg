@@ -34,6 +34,7 @@
 #include <Library/OcDevicePathLib.h>
 #include <Library/OcFileLib.h>
 #include <Library/OcMainLib.h>
+#include <Library/OcMemoryLib.h>
 #include <Library/OcMiscLib.h>
 #include <Library/OcRtcLib.h>
 #include <Library/OcStringLib.h>
@@ -755,6 +756,8 @@ OcUnlockAppleFirmwareUI (
   EFI_STATUS                              Status;
   APPLE_FIRMWARE_USER_INTERFACE_PROTOCOL  *FirmwareUI;
   UINT32                                  ReplaceCount;
+  BOOLEAN                                 InterruptState;
+  BOOLEAN                                 WriteProtected;
 
   Status = gBS->LocateProtocol (
                   &gAppleFirmwareUserInterfaceProtocolGuid,
@@ -775,6 +778,8 @@ OcUnlockAppleFirmwareUI (
   }
 
   if (!EFI_ERROR (Status)) {
+    OcDisableWriteProtection (&InterruptState, &WriteProtected);
+
     ReplaceCount = ApplyPatch (
                      ConnectGopPrologue,
                      ConnectGopPrologueMask,
@@ -800,6 +805,8 @@ OcUnlockAppleFirmwareUI (
                        0
                        );
     }
+
+    OcRestoreWriteProtection (InterruptState, WriteProtected);
 
     Status = EFI_SUCCESS;
     if (ReplaceCount == 0) {

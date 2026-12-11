@@ -65,7 +65,7 @@ AppleMapPrepareKernelJump64 (
 
   CallGateJump = (VOID *)(UINTN)CallGate;
 
-  OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+  OcDisableWriteProtection (&InterruptState, &WriteProtected);
 
   //
   // Move call gate jump bytes front.
@@ -90,7 +90,7 @@ AppleMapPrepareKernelJump64 (
   CallGateJump->Jmp.Argument      = 0x0;
   CallGateJump->Jmp.Address       = HookAddress;
 
-  OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+  OcRestoreWriteProtection (InterruptState, WriteProtected);
 }
 
 STATIC

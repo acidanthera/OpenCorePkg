@@ -398,9 +398,9 @@ AppleRelocationCallGate64 (
   //
   Payload  = (VOID *)(UINTN)CallGate;
   Payload += ESTIMATED_CALL_GATE_SIZE;
-  OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+  OcDisableWriteProtection (&InterruptState, &WriteProtected);
   CopyMem (Payload, mAsmRelocationCallGate, sizeof (mAsmRelocationCallGate));
-  OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+  OcRestoreWriteProtection (InterruptState, WriteProtected);
 
   //
   // Transition to payload.
