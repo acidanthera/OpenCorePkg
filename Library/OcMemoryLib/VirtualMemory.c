@@ -16,6 +16,7 @@
 #include <Uefi.h>
 
 #include <Library/UefiLib.h>
+#include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/BaseOverflowLib.h>
 #include <Library/MtrrLib.h>
@@ -112,34 +113,44 @@ OcGetCurrentPageTable (
   return PageTable;
 }
 
-STATIC
-BOOLEAN
-DisablePageTableWriteProtection (
-  VOID
+VOID
+OcDisableWriteProtection (
+  OUT BOOLEAN  *InterruptState,
+  OUT BOOLEAN  *WriteProtected
   )
 {
   UINTN  Cr0;
 
-  Cr0 = AsmReadCr0 ();
+  ASSERT (InterruptState != NULL);
+  ASSERT (WriteProtected != NULL);
+
+  *InterruptState = SaveAndDisableInterrupts ();
+  Cr0             = AsmReadCr0 ();
 
   if ((Cr0 & CR0_WP) != 0) {
-    AsmWriteCr0 (Cr0 & ~CR0_WP);
-    return TRUE;
+    *WriteProtected = TRUE;
+    AsmWriteCr0 (Cr0 & ~(UINTN)CR0_WP);
+  } else {
+    *WriteProtected = FALSE;
   }
-
-  return FALSE;
 }
 
-STATIC
 VOID
-EnablePageTableWriteProtection (
-  VOID
+OcRestoreWriteProtection (
+  IN BOOLEAN  InterruptState,
+  IN BOOLEAN  WriteProtected
   )
 {
   UINTN  Cr0;
 
-  Cr0 = AsmReadCr0 ();
-  AsmWriteCr0 (Cr0 | CR0_WP);
+  if (WriteProtected) {
+    Cr0 = AsmReadCr0 ();
+    AsmWriteCr0 (Cr0 | CR0_WP);
+  }
+
+  if (InterruptState) {
+    EnableInterrupts ();
+  }
 }
 
 EFI_STATUS
@@ -238,6 +249,8 @@ OcGetSetPageTableInfoForAddress (
   PAGE_TABLE_4K_ENTRY             *PTE4K;
   PAGE_TABLE_2M_ENTRY             *PTE2M;
   PAGE_TABLE_1G_ENTRY             *PTE1G;
+  BOOLEAN                         InterruptState;
+  BOOLEAN                         WriteProtected;
 
   //
   // Ensure unused bits are zero.
@@ -297,9 +310,11 @@ OcGetSetPageTableInfoForAddress (
 
     if (PatIndex != NULL) {
       if (SetPat) {
+        OcDisableWriteProtection (&InterruptState, &WriteProtected);
         PTE1G->Bits.WriteThrough  = PatIndex->Bits.WriteThrough;
         PTE1G->Bits.CacheDisabled = PatIndex->Bits.CacheDisabled;
         PTE1G->Bits.PAT           = PatIndex->Bits.PAT;
+        OcRestoreWriteProtection (InterruptState, WriteProtected);
       } else {
         PatIndex->Bits.WriteThrough  = (UINT8)PTE1G->Bits.WriteThrough;
         PatIndex->Bits.CacheDisabled = (UINT8)PTE1G->Bits.CacheDisabled;
@@ -343,9 +358,11 @@ OcGetSetPageTableInfoForAddress (
 
     if (PatIndex != NULL) {
       if (SetPat) {
+        OcDisableWriteProtection (&InterruptState, &WriteProtected);
         PTE2M->Bits.WriteThrough  = PatIndex->Bits.WriteThrough;
         PTE2M->Bits.CacheDisabled = PatIndex->Bits.CacheDisabled;
         PTE2M->Bits.PAT           = PatIndex->Bits.PAT;
+        OcRestoreWriteProtection (InterruptState, WriteProtected);
       } else {
         PatIndex->Bits.WriteThrough  = (UINT8)PTE2M->Bits.WriteThrough;
         PatIndex->Bits.CacheDisabled = (UINT8)PTE2M->Bits.CacheDisabled;
@@ -384,9 +401,11 @@ OcGetSetPageTableInfoForAddress (
 
   if (PatIndex != NULL) {
     if (SetPat) {
+      OcDisableWriteProtection (&InterruptState, &WriteProtected);
       PTE4K->Bits.WriteThrough  = PatIndex->Bits.WriteThrough;
       PTE4K->Bits.CacheDisabled = PatIndex->Bits.CacheDisabled;
       PTE4K->Bits.PAT           = PatIndex->Bits.PAT;
+      OcRestoreWriteProtection (InterruptState, WriteProtected);
     } else {
       PatIndex->Bits.WriteThrough  = (UINT8)PTE4K->Bits.WriteThrough;
       PatIndex->Bits.CacheDisabled = (UINT8)PTE4K->Bits.CacheDisabled;
@@ -504,13 +523,14 @@ VmMapVirtualPage (
   PAGE_TABLE_2M_ENTRY             *PTE2M;
   PAGE_TABLE_1G_ENTRY             *PTE1G;
   UINTN                           Index;
+  BOOLEAN                         InterruptState;
   BOOLEAN                         WriteProtected;
 
   if (PageTable == NULL) {
     PageTable = OcGetCurrentPageTable (NULL);
   }
 
-  WriteProtected = DisablePageTableWriteProtection ();
+  OcDisableWriteProtection (&InterruptState, &WriteProtected);
 
   VA.Uint64 = (UINT64)VirtualAddr;
 
@@ -542,9 +562,7 @@ VmMapVirtualPage (
     PDPE = (PAGE_MAP_AND_DIRECTORY_POINTER *)VmAllocatePages (Context, 1);
 
     if (PDPE == NULL) {
-      if (WriteProtected) {
-        EnablePageTableWriteProtection ();
-      }
+      OcRestoreWriteProtection (InterruptState, WriteProtected);
 
       return EFI_NO_MAPPING;
     }
@@ -586,9 +604,7 @@ VmMapVirtualPage (
     PDE = (PAGE_MAP_AND_DIRECTORY_POINTER *)VmAllocatePages (Context, 1);
 
     if (PDE == NULL) {
-      if (WriteProtected) {
-        EnablePageTableWriteProtection ();
-      }
+      OcRestoreWriteProtection (InterruptState, WriteProtected);
 
       return EFI_NO_MAPPING;
     }
@@ -633,9 +649,7 @@ VmMapVirtualPage (
     PTE4K = (PAGE_TABLE_4K_ENTRY *)VmAllocatePages (Context, 1);
 
     if (PTE4K == NULL) {
-      if (WriteProtected) {
-        EnablePageTableWriteProtection ();
-      }
+      OcRestoreWriteProtection (InterruptState, WriteProtected);
 
       return EFI_NO_MAPPING;
     }
@@ -682,9 +696,7 @@ VmMapVirtualPage (
   PTE4K->Bits.ReadWrite = 1;
   PTE4K->Bits.Present   = 1;
 
-  if (WriteProtected) {
-    EnablePageTableWriteProtection ();
-  }
+  OcRestoreWriteProtection (InterruptState, WriteProtected);
 
   return EFI_SUCCESS;
 }

@@ -111,6 +111,7 @@
   OcFileLib
   OcFlexArrayLib
   OcMachoLib
+  OcMemoryLib
   OcMiscLib
   OcPeCoffExtLib
   OcRtcLib

@@ -108,10 +108,10 @@ AppleMapPrepareKernelJump32 (
   KernelEntry = (VOID *)(UINTN)(KERNEL_BASE_PADDR + Offset);
   Offset      = (UINTN)((UINTN)AsmAppleMapPrepareKernelState32 - (UINTN)KernelEntry - 5);
 
-  OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+  OcDisableWriteProtection (&InterruptState, &WriteProtected);
   KernelEntry[0] = 0xE8; ///< call
   CopyMem (&KernelEntry[1], &Offset, sizeof (UINT32));
-  OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+  OcRestoreWriteProtection (InterruptState, WriteProtected);
 }
 
 UINTN
