@@ -83,7 +83,7 @@ make install || abort "Failed to copy LibreSSL build files with code $?"
 # shellcheck disable=SC2015
 rm -rf "${OUTPUT_PATH}" && mkdir "${OUTPUT_PATH}" || abort "Failed to create output directory ${OUTPUT_PATH} with code $?"
 
-cp -r "${BUILD_DIR}/include" "${BUILD_DIR}/lib" "${OUTPUT_PATH}/" || abort "Failed to copy LibreSSL libraries to output directory with code $?"
+cp -R "${BUILD_DIR}/include" "${BUILD_DIR}/lib" "${OUTPUT_PATH}/" || abort "Failed to copy LibreSSL libraries to output directory with code $?"
 
 popd > /dev/null || abort "Failed to cd to root with code $?"
 
