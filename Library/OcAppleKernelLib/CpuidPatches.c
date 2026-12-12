@@ -1240,18 +1240,18 @@ CONST UINT8
 };
 
 STATIC
-CONST UINT8
+UINT8
   mProvideCurrentCpuInfoTopologyCorePerPackageV1Replace[] = {
   // mov  eax, r13d
-  // mov  eax, 0x80    <--- start
+  // mov  eax, logical processor ID capacity    <--- start
   // mov  dword[], eax
-  0xB8, 0x80, 0x00, 0x00, 0x00, 0x89
+  0xB8, 0x00, 0x00, 0x00, 0x00, 0x89
 };
 
 STATIC
 PATCHER_GENERIC_PATCH
   mProvideCurrentCpuInfoTopologyCorePerPackageV1Patch = {
-  .Comment     = DEBUG_POINTER ("Set core per package count to 128 V1"),
+  .Comment     = DEBUG_POINTER ("Set core per package count V1"),
   .Base        = NULL,
   .Find        = mProvideCurrentCpuInfoTopologyCorePerPackageV1Find,
   .Mask        = NULL,
@@ -1274,18 +1274,18 @@ CONST UINT8
 };
 
 STATIC
-CONST UINT8
+UINT8
   mProvideCurrentCpuInfoTopologyCorePerPackageV1_5Replace[] = {
   // mov  edx, r13d
-  // mov  edx, 0x80    <--- start
+  // mov  edx, logical processor ID capacity    <--- start
   // mov  dword[], edx
-  0xBA, 0x80, 0x00, 0x00, 0x00, 0x89
+  0xBA, 0x00, 0x00, 0x00, 0x00, 0x89
 };
 
 STATIC
 PATCHER_GENERIC_PATCH
   mProvideCurrentCpuInfoTopologyCorePerPackageV1_5Patch = {
-  .Comment     = DEBUG_POINTER ("Set core per package count to 128 V1_5"),
+  .Comment     = DEBUG_POINTER ("Set core per package count V1_5"),
   .Base        = NULL,
   .Find        = mProvideCurrentCpuInfoTopologyCorePerPackageV1_5Find,
   .Mask        = NULL,
@@ -1314,20 +1314,20 @@ CONST UINT8
 };
 
 STATIC
-CONST UINT8
+UINT8
   mProvideCurrentCpuInfoTopologyCorePerPackageV2Replace[] = {
   // mov  eax/edx, r13d
-  // shr  eax/edx, 0x1a    <--- start
+  // shr  eax/edx, 0x1a    <--- start (clears bits 31..6)
   // nop
-  // mov  al/dl, 128
+  // mov  al/dl, logical processor ID capacity
   // mov  dword[], eax/edx
-  0xC1, 0xE8 /* 0xEA */, 0x1A, 0x90, 0xB0 /* 0xB2 */, 0x80, 0x89
+  0xC1, 0xE8 /* 0xEA */, 0x1A, 0x90, 0xB0 /* 0xB2 */, 0x00, 0x89
 };
 
 STATIC
 PATCHER_GENERIC_PATCH
   mProvideCurrentCpuInfoTopologyCorePerPackageV2Patch = {
-  .Comment     = DEBUG_POINTER ("Set core per package count to 128 V2"),
+  .Comment     = DEBUG_POINTER ("Set core per package count V2"),
   .Base        = NULL,
   .Find        = mProvideCurrentCpuInfoTopologyCorePerPackageV2Find,
   .Mask        = mProvideCurrentCpuInfoTopologyCorePerPackageV2Mask,
@@ -1350,6 +1350,7 @@ PatchProvideCurrentCpuInfoMSR35h (
   EFI_STATUS  Status;
   UINT32      CoreThreadCount;
   BOOLEAN     IsAmpCpu;
+  UINT8       LogicalProcessorIdCapacity;
 
   //
   // TODO: We can support older, just there is no real need.
@@ -1360,13 +1361,28 @@ PatchProvideCurrentCpuInfoMSR35h (
     return EFI_SUCCESS;
   }
 
-  IsAmpCpu = (CpuInfo->ThreadCount % CpuInfo->CoreCount) != 0;
+  IsAmpCpu                   = (CpuInfo->CoreCount != 0) && ((CpuInfo->ThreadCount % CpuInfo->CoreCount) != 0);
+  LogicalProcessorIdCapacity = 1;
 
   //
   // Provide real values for normal CPUs.
   // Provide Thread=Thread for AMP (ADL) CPUs.
   //
   if (IsAmpCpu) {
+    if ((CpuInfo->CpuidVerEdx.Uint32 & CPUID_FEATURE_HTT) != 0) {
+      LogicalProcessorIdCapacity = (UINT8)CpuInfo->CpuidVerEbx.Bits.MaximumAddressableIdsForLogicalProcessors;
+    }
+
+    if (LogicalProcessorIdCapacity < CpuInfo->ThreadCount) {
+      DEBUG ((
+        DEBUG_WARN,
+        "OCAK: Invalid AMP logical capacity %u for %u threads\n",
+        LogicalProcessorIdCapacity,
+        CpuInfo->ThreadCount
+        ));
+      return EFI_UNSUPPORTED;
+    }
+
     CoreThreadCount =
       (((UINT32)CpuInfo->ThreadCount) << 16U) | ((UINT32)CpuInfo->ThreadCount);
   } else {
@@ -1391,6 +1407,14 @@ PatchProvideCurrentCpuInfoMSR35h (
     return Status;
   }
 
+  //
+  // Match XNU's logical processor ID capacity (CPUID.1 EBX[23:16]) so that
+  // nPThreadsPerCore stays 1 for the flattened AMP topology.
+  //
+  mProvideCurrentCpuInfoTopologyCorePerPackageV1Replace[1]   = LogicalProcessorIdCapacity;
+  mProvideCurrentCpuInfoTopologyCorePerPackageV1_5Replace[1] = LogicalProcessorIdCapacity;
+  mProvideCurrentCpuInfoTopologyCorePerPackageV2Replace[5]   = LogicalProcessorIdCapacity;
+
   if (KernelVersion >= KERNEL_VERSION_MONTEREY_MIN) {
     Status = PatcherApplyGenericPatch (
                Patcher,
@@ -1410,7 +1434,7 @@ PatchProvideCurrentCpuInfoMSR35h (
                );
   }
 
-  DEBUG ((DEBUG_INFO, "OCAK: Patching core per package count - %r\n", Status));
+  DEBUG ((DEBUG_INFO, "OCAK: Patching core per package count to %u - %r\n", LogicalProcessorIdCapacity, Status));
 
   return Status;
 }
@@ -1643,14 +1667,18 @@ PatchProvideCurrentCpuInfo (
   //
   IsTigerCacheUnsupported = (IsTigerOld || IsTigerNew) && IsLeaf4CacheSupported;
 
-  Status  = EFI_SUCCESS;
-  Status |= PatchProvideCurrentCpuInfoMSR35h (Patcher, CpuInfo, KernelVersion);
+  Status = PatchProvideCurrentCpuInfoMSR35h (Patcher, CpuInfo, KernelVersion);
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_WARN, "OCAK: [FAIL] Failed to patch CPU topology - %r\n", Status));
+    return Status;
+  }
 
   //
   // Pull required symbols.
   //
   // _tsc_init only exists on XNU 8.7.2 and newer.
   //
+  Status = EFI_SUCCESS;
   if (!IsTigerOld) {
     Status |= PatcherGetSymbolAddressValue (Patcher, "_tsc_init", (UINT8 **)&TscInitFunc, &TscInitFuncSymAddr);
   } else {
