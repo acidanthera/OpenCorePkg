@@ -546,95 +546,56 @@ SetPickerEntryReason (
   IN APPLE_PICKER_ENTRY_REASON  PickerEntryReason
   )
 {
-  return gRT->SetVariable (
-                APPLE_PICKER_ENTRY_REASON_VARIABLE_NAME,
-                &gAppleVendorVariableGuid,
-                EFI_VARIABLE_BOOTSERVICE_ACCESS,
-                sizeof (PickerEntryReason),
-                &PickerEntryReason
-                );
+  EFI_STATUS  Status;
+
+  Status = gRT->SetVariable (
+                  APPLE_PICKER_ENTRY_REASON_VARIABLE_NAME,
+                  &gAppleVendorVariableGuid,
+                  EFI_VARIABLE_BOOTSERVICE_ACCESS,
+                  sizeof (PickerEntryReason),
+                  &PickerEntryReason
+                  );
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "OCB: Failed to set PickerEntryReason - %r\n", Status));
+    return Status;
+  }
+
+  return EFI_SUCCESS;
 }
 
 EFI_STATUS
 OcRunFirmwareApplication (
   IN EFI_GUID  *ApplicationGuid,
-  IN BOOLEAN   SetReason
-  )
-{
-  EFI_STATUS                Status;
-  EFI_HANDLE                NewHandle;
-  EFI_DEVICE_PATH_PROTOCOL  *Dp;
-
-  DEBUG ((DEBUG_INFO, "OCB: run fw app attempting to find %g...\n", ApplicationGuid));
-
-  Dp = OcCreateFvFileDevicePath (ApplicationGuid);
-  if (Dp != NULL) {
-    DEBUG ((DEBUG_INFO, "OCB: run fw app attempting to load %g...\n", ApplicationGuid));
-    NewHandle = NULL;
-    Status    = gBS->LoadImage (
-                       FALSE,
-                       gImageHandle,
-                       Dp,
-                       NULL,
-                       0,
-                       &NewHandle
-                       );
-    if (EFI_ERROR (Status)) {
-      Status = EFI_INVALID_PARAMETER;
-    }
-  } else {
-    Status = EFI_NOT_FOUND;
-  }
-
-  if (!EFI_ERROR (Status)) {
-    if (SetReason) {
-      Status = SetPickerEntryReason (ApplePickerEntryReasonUnknown);
-    }
-
-    DEBUG ((
-      DEBUG_INFO,
-      "OCB: run fw app attempting to start %g (%d) %r...\n",
-      ApplicationGuid,
-      SetReason,
-      Status
-      ));
-    Status = gBS->StartImage (
-                    NewHandle,
-                    NULL,
-                    NULL
-                    );
-
-    if (EFI_ERROR (Status)) {
-      Status = EFI_UNSUPPORTED;
-    }
-  }
-
-  return Status;
-}
-
-EFI_STATUS
-OcRunFirmwareApplicationWithLoadOptions (
-  IN EFI_GUID  *ApplicationGuid,
-  IN CHAR16    *Options
+  IN CHAR16    *LoadOptions OPTIONAL
   )
 {
   EFI_STATUS                 Status;
+  BOOLEAN                    HasOptions;
   EFI_HANDLE                 NewHandle;
   EFI_DEVICE_PATH_PROTOCOL   *Dp;
   EFI_LOADED_IMAGE_PROTOCOL  *LoadedImage;
 
-  if ((ApplicationGuid == NULL) || (Options == NULL)) {
+  if (ApplicationGuid == NULL) {
     return EFI_INVALID_PARAMETER;
   }
 
-  DEBUG ((DEBUG_INFO, "OCB: run fw app attempting to find %g...\n", ApplicationGuid));
+  HasOptions = FALSE;
+  if (LoadOptions != NULL) {
+    HasOptions = TRUE;
+  }
+
+  if (HasOptions) {
+    DEBUG ((DEBUG_INFO, "OCB: Attempting to run %g FW app with %s options\n", ApplicationGuid, LoadOptions));
+  } else {
+    DEBUG ((DEBUG_INFO, "OCB: Attempting to run %g FW app\n", ApplicationGuid));
+  }
 
   Dp = OcCreateFvFileDevicePath (ApplicationGuid);
   if (Dp == NULL) {
-    return EFI_OUT_OF_RESOURCES;
+    DEBUG ((DEBUG_ERROR, "OCB: %g FW app device path is NULL\n", ApplicationGuid));
+    return EFI_NOT_FOUND;
   }
 
-  DEBUG ((DEBUG_INFO, "OCB: run fw app attempting to load %g...\n", ApplicationGuid));
   NewHandle = NULL;
   Status    = gBS->LoadImage (
                      FALSE,
@@ -644,36 +605,43 @@ OcRunFirmwareApplicationWithLoadOptions (
                      0,
                      &NewHandle
                      );
-  if (EFI_ERROR (Status)) {
-    FreePool (Dp);
-    return Status;
-  }
 
   FreePool (Dp);
 
-  LoadedImage = NULL;
-  Status      = gBS->HandleProtocol (NewHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&LoadedImage);
   if (EFI_ERROR (Status)) {
-    DEBUG ((DEBUG_ERROR, "OCB: Failed to get LoadedImage for app - %r\n", Status));
-    return Status;
+    DEBUG ((DEBUG_ERROR, "OCB: Failed to load %g FW app - %r\n", ApplicationGuid, Status));
+    return EFI_INVALID_PARAMETER;
   }
 
-  LoadedImage->LoadOptions     = Options;
-  LoadedImage->LoadOptionsSize = (UINT32)StrSize (Options);
+  if (HasOptions) {
+    LoadedImage = NULL;
+    Status      = gBS->HandleProtocol (
+                         NewHandle,
+                         &gEfiLoadedImageProtocolGuid,
+                         (VOID **)&LoadedImage
+                         );
+    if (EFI_ERROR (Status)) {
+      DEBUG ((DEBUG_ERROR, "OCB: Failed to get LoadedImage for %g FW app - %r\n", ApplicationGuid, Status));
+      gBS->UnloadImage (NewHandle);
+      return Status;
+    }
 
-  DEBUG ((
-    DEBUG_INFO,
-    "OCB: run fw app attempting to start %g with %s...\n",
-    ApplicationGuid,
-    Options
-    ));
+    LoadedImage->LoadOptions     = LoadOptions;
+    LoadedImage->LoadOptionsSize = (UINT32)StrSize (LoadOptions);
+  }
+
   Status = gBS->StartImage (
                   NewHandle,
                   NULL,
                   NULL
                   );
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "OCB: Failed to start %g FW app - %r\n", ApplicationGuid, Status));
+    gBS->UnloadImage (NewHandle);
+    return EFI_UNSUPPORTED;
+  }
 
-  return Status;
+  return EFI_SUCCESS;
 }
 
 //
@@ -839,7 +807,12 @@ OcLaunchAppleBootPicker (
 
   OcUnlockAppleFirmwareUI ();
 
-  Status = OcRunFirmwareApplication (&gAppleBootPickerFileGuid, TRUE);
+  Status = SetPickerEntryReason (ApplePickerEntryReasonUnknown);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Status = OcRunFirmwareApplication (&gAppleBootPickerFileGuid, NULL);
 
   return Status;
 }
@@ -889,7 +862,7 @@ OcLaunchAppleSlingShot (
     }
   }
 
-  Status = OcRunFirmwareApplicationWithLoadOptions (&gAppleSlingShotFileGuid, LoadOptions);
+  Status = OcRunFirmwareApplication (&gAppleSlingShotFileGuid, LoadOptions);
 
   return Status;
 }
