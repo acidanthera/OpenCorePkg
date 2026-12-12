@@ -107,7 +107,7 @@ END
   fi
 
   # Copy ESP contents into FAT32 file system
-  cp -rv ROOT/* "$DIR"
+  cp -Rv ROOT/* "$DIR"
 
   # Remove temporary files
   sleep 2
@@ -168,7 +168,7 @@ elif [ "$(uname)" = "Darwin" ]; then
     cp -v "boot${ARCHS}" "$(diskutil info  disk"${N}"s1 |  sed -n 's/.*Mount Point: *//p')/boot"
   fi
 
-  cp -rv ROOT/* "$(diskutil info  disk"${N}"s1 |  sed -n 's/.*Mount Point: *//p')"
+  cp -Rv ROOT/* "$(diskutil info  disk"${N}"s1 |  sed -n 's/.*Mount Point: *//p')"
 
   if [ "$ARCHS" != "EFI" ] && [ "$(diskutil info  disk"${N}" |  sed -n 's/.*Content (IOContent): *//p')" == "FDisk_partition_scheme" ]; then
   sudo fdisk -e /dev/rdisk"$N" <<-MAKEACTIVE
