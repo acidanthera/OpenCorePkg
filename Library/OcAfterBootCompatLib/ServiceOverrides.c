@@ -350,7 +350,7 @@ ApplyBooterPatch (
     ImageSize = Patch->Limit;
   }
 
-  OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+  OcDisableWriteProtection (&InterruptState, &WriteProtected);
 
   ReplaceCount = ApplyPatch (
                    Patch->Find,
@@ -364,7 +364,7 @@ ApplyBooterPatch (
                    Patch->Skip
                    );
 
-  OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+  OcRestoreWriteProtection (InterruptState, WriteProtected);
 
   if ((ReplaceCount > 0) && (Patch->Count > 0) && (ReplaceCount != Patch->Count)) {
     DEBUG ((

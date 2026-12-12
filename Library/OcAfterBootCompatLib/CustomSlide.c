@@ -681,17 +681,17 @@ AppleSlideUnlockForSafeMode (
     for (FirstOff = 0; StartOff + FirstOff <= EndOff; ++FirstOff) {
       if (CompareMem (StartOff + FirstOff, SearchSeqSur, sizeof (SearchSeqSur)) == 0) {
         DEBUG ((DEBUG_INFO, "OCABC: Patching safe mode sur-1 at off %X\n", (UINT32)FirstOff));
-        OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+        OcDisableWriteProtection (&InterruptState, &WriteProtected);
         SetMem (StartOff + FirstOff, sizeof (SearchSeqSur) + 1, 0x90);
-        OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+        OcRestoreWriteProtection (InterruptState, WriteProtected);
         return;
       }
 
       if (CompareMem (StartOff + FirstOff, SearchSeqSur2, sizeof (SearchSeqSur2)) == 0) {
         DEBUG ((DEBUG_INFO, "OCABC: Patching safe mode sur-2 at off %X\n", (UINT32)FirstOff));
-        OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+        OcDisableWriteProtection (&InterruptState, &WriteProtected);
         *(StartOff + FirstOff + 3) = 0xEB;
-        OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+        OcRestoreWriteProtection (InterruptState, WriteProtected);
         return;
       }
     }
@@ -738,9 +738,9 @@ AppleSlideUnlockForSafeMode (
       // Here we just patch the comparison code and the check by straight nopping.
       //
       DEBUG ((DEBUG_INFO, "OCABC: Patching safe mode new at off %X\n", (UINT32)FirstOff));
-      OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+      OcDisableWriteProtection (&InterruptState, &WriteProtected);
       SetMem (StartOff + FirstOff, SearchSeqNewSize + 1, 0x90);
-      OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+      OcRestoreWriteProtection (InterruptState, WriteProtected);
       return;
     }
 
@@ -772,10 +772,10 @@ AppleSlideUnlockForSafeMode (
     // We are allowed to use this instead of to simulate if (false).
     //
     DEBUG ((DEBUG_INFO, "OCABC: Patching safe mode legacy\n"));
-    OcAbcDisableWriteProtection (&InterruptState, &WriteProtected);
+    OcDisableWriteProtection (&InterruptState, &WriteProtected);
     SetMem (StartOff + FirstOff, sizeof (SearchSeq), 0xFF);
     SetMem (StartOff + SecondOff, sizeof (SearchSeq), 0xFF);
-    OcAbcRestoreWriteProtection (InterruptState, WriteProtected);
+    OcRestoreWriteProtection (InterruptState, WriteProtected);
   }
 }
 

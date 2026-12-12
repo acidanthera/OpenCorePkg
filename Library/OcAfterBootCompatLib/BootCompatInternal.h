@@ -469,32 +469,6 @@ GetBootCompatContext (
   );
 
 /**
-  Disable CPU write protection (CR0.WP) with interrupts disabled before
-  modifying loaded executable image memory.
-
-  @param[out]  InterruptState  Previous interrupt enable state.
-  @param[out]  WriteProtected  TRUE if CR0.WP was set and cleared.
-**/
-VOID
-OcAbcDisableWriteProtection (
-  OUT BOOLEAN  *InterruptState,
-  OUT BOOLEAN  *WriteProtected
-  );
-
-/**
-  Restore CPU write protection (CR0.WP) and interrupt state previously saved
-  by OcAbcDisableWriteProtection.
-
-  @param[in]  InterruptState  Previous interrupt enable state.
-  @param[in]  WriteProtected  TRUE if CR0.WP was cleared and must be restored.
-**/
-VOID
-OcAbcRestoreWriteProtection (
-  IN BOOLEAN  InterruptState,
-  IN BOOLEAN  WriteProtected
-  );
-
-/**
   Install UEFI services overrides as necessary.
 
   @param[in,out]  BootCompat    Boot compatibility context.

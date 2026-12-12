@@ -425,6 +425,32 @@ OcGetCurrentPageTable (
   );
 
 /**
+  Disable CPU write protection (CR0.WP) with interrupts disabled before
+  modifying read-only executable or page table memory.
+
+  @param[out]  InterruptState  Previous interrupt enable state.
+  @param[out]  WriteProtected  TRUE if CR0.WP was set and cleared.
+**/
+VOID
+OcDisableWriteProtection (
+  OUT BOOLEAN  *InterruptState,
+  OUT BOOLEAN  *WriteProtected
+  );
+
+/**
+  Restore CPU write protection (CR0.WP) and interrupt state previously saved
+  by OcDisableWriteProtection.
+
+  @param[in]  InterruptState  Previous interrupt enable state.
+  @param[in]  WriteProtected  TRUE if CR0.WP was cleared and must be restored.
+**/
+VOID
+OcRestoreWriteProtection (
+  IN BOOLEAN  InterruptState,
+  IN BOOLEAN  WriteProtected
+  );
+
+/**
   Return physical address for given virtual address.
 
   @param[in]  PageTable       Page table to use for solving.
