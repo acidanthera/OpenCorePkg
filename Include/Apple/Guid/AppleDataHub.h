@@ -85,6 +85,15 @@ typedef UINT16 STRING_REF;
   { 0xE1AF3A96, 0x2783, 0x4C5B,                     \
     { 0xA1, 0x06, 0x36, 0x01, 0xF5, 0x85, 0x51, 0x05 } }
 
+#define APPLE_DEVICE_COLORS_MAJOR_VERSION  2
+#define APPLE_DEVICE_COLORS_MINOR_VERSION  0
+
+//
+// Note that these values are in BGR.
+//
+#define APPLE_DEVICE_COLORS_SILVER  { 0xDF, 0xE1, 0xE1 }
+#define APPLE_DEVICE_COLORS_RACK    { 0xE0, 0xE2, 0xE2 }
+
 #define APPLE_SUBCLASS_VERSION   0x0100
 #define APPLE_SUBCLASS_INSTANCE  EFI_SUBCLASS_INSTANCE_NON_APPLICABLE
 
@@ -105,6 +114,38 @@ typedef struct {
   UINT64                       Rom;
   UINT8                        Reserved2[3];
 } APPLE_ROM_RECORD;
+
+//
+// Specifies device icon in About This Mac on macOS 13+.
+// Used in:
+// Every MacBook since 2015 Space Gray, Silver, Gold, since 2016 also Rose Gold, models manufactured in 2018 have something like Gold v2.
+// Every MacBook Pro since 2016 - Space Gray, Silver.
+// Every MacBook Air since 2018 - Space Gray, Silver, Gold.
+// And as an exception in the Mac Pro 2019 to specify icon (Tower\Rack).
+// Silver\Tower: 223, 225, 225
+// Space Gray: 160, 157, 157
+// Another version of Space Gray: 159, 158, 157
+// Gold: 191, 215, 235
+// Gold v2: 154, 180, 217
+// Rose Gold: 195, 201, 232
+// Rack: 224, 226, 226
+// REF: https://github.com/apple-oss-distributions/IOKitUser/blob/323ead896d04424f87184d8f6ff0cce811aab106/platform.subproj/IOPlatformSupport.c
+//
+typedef struct {
+  UINT8    MinorVersion;   ///< 0
+  UINT8    MajorVersion;   ///< 2
+  UINT8    Reserved2;
+  UINT8    Reserved3;
+  UINT8    EnclosureBlue;
+  UINT8    EnclosureGreen;
+  UINT8    EnclosureRed;
+  UINT8    EnclosureReserved;
+  UINT8    GlassBlue;
+  UINT8    GlassGreen;
+  UINT8    GlassRed;
+  UINT8    GlassReserved;
+  UINT8    Reserved[4];
+} APPLE_DEVICE_COLORS;
 
 // gApplePlatformProducerNameGuid
 extern EFI_GUID  gApplePlatformProducerNameGuid;

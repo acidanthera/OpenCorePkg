@@ -257,6 +257,8 @@ UpdateDataHub (
   IN OC_CPU_INFO            *CpuInfo
   )
 {
+  APPLE_DEVICE_COLORS  Colors;
+
   DataHubSetAppleMiscAscii (DataHub, OC_PLATFORM_NAME, Data->PlatformName);
   DataHubSetAppleMiscUnicode (DataHub, OC_SYSTEM_PRODUCT_NAME, Data->SystemProductName);
   DataHubSetAppleMiscUnicode (DataHub, OC_SYSTEM_SERIAL_NUMBER, Data->SystemSerialNumber);
@@ -287,6 +289,22 @@ UpdateDataHub (
   // without real coprocessor hardware present.
   //
   DataHubSetAppleMiscData (DataHub, OC_COPROCESSOR_VERSION, Data->CoprocessorVersion, sizeof (*Data->CoprocessorVersion));
+
+  if (Data->ChassisType == ChassisTypeTower) {
+    DataHubSetAppleMiscAscii (DataHub, OC_CHASSIS_TYPE, OC_CHASSIS_TYPE_TOWER);
+  } else if (Data->ChassisType == ChassisTypeRack) {
+    DataHubSetAppleMiscAscii (DataHub, OC_CHASSIS_TYPE, OC_CHASSIS_TYPE_RACK);
+  }
+
+  if (Data->DeviceColors != NULL) {
+    ZeroMem (&Colors, sizeof (Colors));
+    Colors.MajorVersion   = APPLE_DEVICE_COLORS_MAJOR_VERSION;
+    Colors.MinorVersion   = APPLE_DEVICE_COLORS_MINOR_VERSION;
+    Colors.EnclosureBlue  = Data->DeviceColors[0];
+    Colors.EnclosureGreen = Data->DeviceColors[1];
+    Colors.EnclosureRed   = Data->DeviceColors[2];
+    DataHubSetAppleMiscData (DataHub, OC_DEVICE_COLORS, &Colors, sizeof (Colors));
+  }
 
   return EFI_SUCCESS;
 }

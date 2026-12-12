@@ -33,7 +33,62 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 
 #include <Guid/AppleVariable.h>
 
-STATIC CHAR8  mCurrentSmbiosProductName[OC_OEM_NAME_MAX];
+#define OC_SYSTEM_PRODUCT_NAME_STRING_SEPARATOR  '@'
+
+typedef struct {
+  CONST CHAR8    *Family;
+  UINTN          MinGeneration;
+} OC_COLORFUL_MODEL_FAMILY;
+
+STATIC CHAR8                     mCurrentSmbiosProductName[OC_OEM_NAME_MAX];
+STATIC OC_DATA_HUB_CHASSIS_TYPE  mChassisType;
+
+STATIC CONST UINT8  mDeviceColorsSilver[OC_DEVICE_COLORS_SIZE] = APPLE_DEVICE_COLORS_SILVER;
+STATIC CONST UINT8  mDeviceColorsRack[OC_DEVICE_COLORS_SIZE]   = APPLE_DEVICE_COLORS_RACK;
+
+STATIC CONST OC_COLORFUL_MODEL_FAMILY  mColorfulModelFamilies[] = {
+  { "MacBook",    8  },
+  { "MacBookAir", 8  },
+  { "MacBookPro", 13 },
+  { "MacPro",     7  }
+};
+
+STATIC
+BOOLEAN
+OcPlatformHasColorfulEnclosure (
+  IN CONST CHAR8  *Model
+  )
+{
+  EFI_STATUS  Status;
+  UINTN       Index;
+  UINTN       FamilyLength;
+  UINTN       Generation;
+  CHAR8       *EndPointer;
+
+  if (Model == NULL) {
+    return FALSE;
+  }
+
+  for (Index = 0; Index < ARRAY_SIZE (mColorfulModelFamilies); ++Index) {
+    FamilyLength = AsciiStrLen (mColorfulModelFamilies[Index].Family);
+    if (AsciiStrnCmp (Model, mColorfulModelFamilies[Index].Family, FamilyLength) != 0) {
+      continue;
+    }
+
+    if ((Model[FamilyLength] < '0') || (Model[FamilyLength] > '9')) {
+      continue;
+    }
+
+    Status = AsciiStrDecimalToUintnS (Model + FamilyLength, &EndPointer, &Generation);
+    if (RETURN_ERROR (Status) || (*EndPointer != ',')) {
+      return FALSE;
+    }
+
+    return Generation >= mColorfulModelFamilies[Index].MinGeneration;
+  }
+
+  return FALSE;
+}
 
 STATIC
 VOID
@@ -48,6 +103,8 @@ OcPlatformUpdateDataHub (
   EFI_GUID               Uuid;
   UINT64                 StartupPowerEvents;
   UINT64                 InitialTSC;
+  CONST UINT8            *DeviceColors;
+  CONST CHAR8            *ChassisType;
   EFI_DATA_HUB_PROTOCOL  *DataHub;
 
   DataHub = OcDataHubInstallProtocol (FALSE);
@@ -57,6 +114,7 @@ OcPlatformUpdateDataHub (
   }
 
   ZeroMem (&Data, sizeof (Data));
+  DeviceColors = Config->PlatformInfo.Generic.DeviceColors;
 
   if (MacInfo == NULL) {
     //
@@ -82,7 +140,23 @@ OcPlatformUpdateDataHub (
       Data.BoardProduct = OC_BLOB_GET (&Config->PlatformInfo.DataHub.BoardProduct);
     }
 
-    Data.BoardRevision      = &Config->PlatformInfo.DataHub.BoardRevision[0];
+    Data.BoardRevision = &Config->PlatformInfo.DataHub.BoardRevision[0];
+
+    ChassisType = OC_BLOB_GET (&Config->PlatformInfo.DataHub.ChassisType);
+    if (ChassisType[0] != '\0') {
+      if (AsciiStrCmp (ChassisType, OC_CHASSIS_TYPE_TOWER) == 0) {
+        Data.ChassisType = ChassisTypeTower;
+      } else if (AsciiStrCmp (ChassisType, OC_CHASSIS_TYPE_RACK) == 0) {
+        Data.ChassisType = ChassisTypeRack;
+      } else {
+        Data.ChassisType = ChassisTypeNone;
+      }
+    }
+
+    if ((DeviceColors[0] != 0) || (DeviceColors[1] != 0) || (DeviceColors[2] != 0)) {
+      Data.DeviceColors = DeviceColors;
+    }
+
     Data.StartupPowerEvents = &Config->PlatformInfo.DataHub.StartupPowerEvents;
     Data.InitialTSC         = &Config->PlatformInfo.DataHub.InitialTSC;
 
@@ -154,6 +228,17 @@ OcPlatformUpdateDataHub (
     InitialTSC                = 0;
     Data.InitialTSC           = &InitialTSC;
     Data.DevicePathsSupported = &MacInfo->DataHub.DevicePathsSupported[0];
+
+    Data.ChassisType = mChassisType;
+    if ((Data.ChassisType == ChassisTypeNone) && (AsciiStrCmp (Data.SystemProductName, "MacPro7,1") == 0)) {
+      Data.ChassisType = ChassisTypeTower;
+    }
+
+    if ((DeviceColors[0] != 0) || (DeviceColors[1] != 0) || (DeviceColors[2] != 0)) {
+      Data.DeviceColors = DeviceColors;
+    } else if (OcPlatformHasColorfulEnclosure (Data.SystemProductName)) {
+      Data.DeviceColors = (Data.ChassisType == ChassisTypeRack) ? mDeviceColorsRack : mDeviceColorsSilver;
+    }
 
     Data.SmcRevision = &MacInfo->DataHub.SmcRevision[0];
     Data.SmcBranch   = &MacInfo->DataHub.SmcBranch[0];
@@ -1030,4 +1115,27 @@ OcPlatformIs64BitSupported (
  #else
   #error "Unsupported architecture"
  #endif
+}
+
+VOID
+OcSplitPlatformName (
+  IN OC_GLOBAL_CONFIG  *Config
+  )
+{
+  CHAR8  *ChassisType;
+  CHAR8  *SeparatorPtr;
+
+  SeparatorPtr = OcAsciiStrChr (OC_BLOB_GET (&Config->PlatformInfo.Generic.SystemProductName), OC_SYSTEM_PRODUCT_NAME_STRING_SEPARATOR);
+  if (SeparatorPtr == NULL) {
+    return;
+  }
+
+  *SeparatorPtr = '\0';
+  ChassisType   = SeparatorPtr + 1;
+
+  if (AsciiStrCmp ("tower", ChassisType) == 0) {
+    mChassisType = ChassisTypeTower;
+  } else if (AsciiStrCmp ("rack", ChassisType) == 0) {
+    mChassisType = ChassisTypeRack;
+  }
 }

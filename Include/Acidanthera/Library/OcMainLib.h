@@ -428,6 +428,11 @@ OcPlatformIs64BitSupported (
   IN UINT32  KernelVersion
   );
 
+VOID
+OcSplitPlatformName (
+  IN OC_GLOBAL_CONFIG  *Config
+  );
+
 /**
   Unload loaded images by name.
 

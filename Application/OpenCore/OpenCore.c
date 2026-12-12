@@ -132,6 +132,8 @@ OcMain (
     return;
   }
 
+  OcSplitPlatformName (&mOpenCoreConfiguration);
+
   OcCpuScanProcessor (&mOpenCoreCpuInfo);
 
   DEBUG ((DEBUG_INFO, "OC: OcLoadNvramSupport...\n"));

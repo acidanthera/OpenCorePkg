@@ -31,6 +31,8 @@
 #define OC_ART_FREQUENCY           L"ARTFrequency"
 #define OC_DEVICE_PATHS_SUPPORTED  L"DevicePathsSupported"
 #define OC_COPROCESSOR_VERSION     L"apple-coprocessor-version"
+#define OC_CHASSIS_TYPE            L"chassis-type"
+#define OC_DEVICE_COLORS           L"device-colors"
 
 //
 // These are custom and match VirtualSMC, FakeSMC, and Clover.
@@ -39,26 +41,38 @@
 #define OC_SMC_BRANCH    L"RBr"
 #define OC_SMC_PLATFORM  L"RPlt"
 
-#define OC_SMC_REVISION_SIZE  6U
-#define OC_SMC_BRANCH_SIZE    8U
-#define OC_SMC_PLATFORM_SIZE  8U
+#define OC_SMC_REVISION_SIZE   6U
+#define OC_SMC_BRANCH_SIZE     8U
+#define OC_SMC_PLATFORM_SIZE   8U
+#define OC_DEVICE_COLORS_SIZE  3U
+
+#define OC_CHASSIS_TYPE_TOWER  "Tower"
+#define OC_CHASSIS_TYPE_RACK   "Rack Mount"
+
+typedef enum {
+  ChassisTypeNone,
+  ChassisTypeTower,
+  ChassisTypeRack
+} OC_DATA_HUB_CHASSIS_TYPE;
 
 typedef struct {
-  CONST CHAR8     *PlatformName;
-  CONST CHAR8     *SystemProductName;
-  CONST CHAR8     *SystemSerialNumber;
-  CONST GUID      *SystemUUID;
-  CONST CHAR8     *BoardProduct;
-  CONST UINT8     *BoardRevision;
-  CONST UINT64    *StartupPowerEvents;
-  CONST UINT64    *InitialTSC;
-  CONST UINT64    *FSBFrequency;
-  CONST UINT64    *ARTFrequency;
-  CONST UINT32    *DevicePathsSupported;
-  CONST UINT8     *SmcRevision;
-  CONST UINT8     *SmcBranch;
-  CONST UINT8     *SmcPlatform;
-  CONST UINT32    *CoprocessorVersion;
+  CONST CHAR8                 *PlatformName;
+  CONST CHAR8                 *SystemProductName;
+  CONST CHAR8                 *SystemSerialNumber;
+  CONST GUID                  *SystemUUID;
+  CONST CHAR8                 *BoardProduct;
+  CONST UINT8                 *BoardRevision;
+  CONST UINT64                *StartupPowerEvents;
+  CONST UINT64                *InitialTSC;
+  CONST UINT64                *FSBFrequency;
+  CONST UINT64                *ARTFrequency;
+  CONST UINT32                *DevicePathsSupported;
+  CONST UINT8                 *SmcRevision;
+  CONST UINT8                 *SmcBranch;
+  CONST UINT8                 *SmcPlatform;
+  CONST UINT32                *CoprocessorVersion;
+  OC_DATA_HUB_CHASSIS_TYPE    ChassisType;
+  CONST UINT8                 *DeviceColors;
 } OC_DATA_HUB_DATA;
 
 /**

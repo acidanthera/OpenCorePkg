@@ -5700,6 +5700,16 @@ from \href{https://github.com/acidanthera/dmidecode/releases}{Acidanthera/dmidec
   \texttt{gEfiMiscSubClassGuid}. The value found on Macs seems to correspond
   to internal board revision (e.g. \texttt{01}).
 \item
+  \texttt{ChassisType}\\
+  \textbf{Type}: \texttt{plist\ string}\\
+  \textbf{Failsafe}: Empty (Not installed)\\
+  \textbf{Description}: Sets \texttt{chassis-type} in
+  \texttt{gEfiMiscSubClassGuid}. Required for enclosure type identification in macOS 11+.
+  Set to \texttt{Tower} and enclosure will be identified as a Tower,
+  or to \texttt{Rack Mount} and enclosure will be identified as a Rack.
+
+  \emph{Note}: Should be used only with \texttt{MacPro7,1} SMBIOS.
+\item
   \texttt{DevicePathsSupported}\\
   \textbf{Type}: \texttt{plist\ integer}, 32-bit\\
   \textbf{Failsafe}: \texttt{0} (Not installed)\\
@@ -5866,6 +5876,35 @@ from \href{https://github.com/acidanthera/dmidecode/releases}{Acidanthera/dmidec
   may be necessary when "upgrading" the firmware with new features.
 
 \item
+  \texttt{DeviceColors}\\
+  \textbf{Type}: \texttt{plist\ multidata}, 3 bytes\\
+  \textbf{Failsafe}: Empty\\
+  \textbf{Description}: Specifies icon in ``About This Mac'' in macOS 13+.
+
+  \emph{Note 1}: Values are in BGR format.
+  Possible values:
+
+  \begin{itemize}
+  \item
+    \texttt{DF E1 E1} --- Silver or Tower for \texttt{MacPro7,1}
+  \item
+    \texttt{A0 9D 9D} --- Space Gray
+  \item
+    \texttt{BF D7 EB} --- Gold
+  \item
+    \texttt{9A B4 D9} --- Gold v2 (used in MacBooks manufactured in 2018)
+  \item
+    \texttt{C3 C9 E8} --- Rose Gold
+  \item
+    \texttt{E0 E2 E2} --- Rack for \texttt{MacPro7,1}
+  \end{itemize}
+
+  If empty, the value is chosen automatically: Silver for \texttt{MacBook8,1+, MacBookAir8,1+, MacBookPro13,1+, MacPro7,1}
+  and Rack for \texttt{MacPro7,1} if \texttt{ChassisType} is Rack, for other models nothing is set.
+
+  \emph{Note 2}: Values were extracted from \texttt{/System/Library/Displays/Contents/Resources/Overrides/Icons.plist}
+
+\item
   \texttt{MLB}\\
   \textbf{Type}: \texttt{plist\ string}\\
   \textbf{Failsafe}: Empty (OEM specified or not installed)\\
@@ -5937,6 +5976,12 @@ from \href{https://github.com/acidanthera/dmidecode/releases}{Acidanthera/dmidec
   \textbf{Type}: \texttt{plist\ string}\\
   \textbf{Failsafe}: Empty (OEM specified or not installed)\\
   \textbf{Description}: Refer to SMBIOS \texttt{SystemProductName}.
+
+  This value may also contain the value of the DataHub \texttt{chassis-type} property in short form, for example:
+  \texttt{MacPro7,1@tower} --- equivalent to \texttt{Tower} or \texttt{MacPro7,1@rack} --- equivalent to \texttt{Rack Mount}
+
+  \emph{Note 1}: If used with \texttt{MacPro7,1} without \texttt{@} in automatic mode, it will be interpreted as a tower.
+  \emph{Note 2}: Value after \texttt{@} will be ignored in Custom mode.
 \item
   \texttt{SystemSerialNumber}\\
   \textbf{Type}: \texttt{plist\ string}\\
