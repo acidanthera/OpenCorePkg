@@ -13,6 +13,7 @@ Ersiter
 - Fixed potential incorrect memory map size with SyncRuntimePermissions enabled
 - Added SdCard icon to OpenCanopy, thx @ilikesn0w
 - Fixed booter patch compatibility with modern UEFI firmware supporting W^X, thx @cook0001
+- Fixed OpenHfsPlus failing to read files in more than 8 fragments (e.g. 10.7 Recovery kernelcache)
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612

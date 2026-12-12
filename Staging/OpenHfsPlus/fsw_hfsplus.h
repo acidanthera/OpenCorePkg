@@ -309,6 +309,7 @@ struct fsw_hfsplus_volume {
     struct fsw_volume g;            // Generic (parent) volume structure
     HFSPlusVolumeHeader *vh;        // Raw HFS+ Volume Header
     struct fsw_hfsplus_dnode *catf; // Catalog file dnode
+    struct fsw_hfsplus_dnode *extf; // Extents overflow file dnode
 };
 
 #endif // _FSW_HFSPLUS_H_
