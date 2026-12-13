@@ -8,8 +8,7 @@ OpenCore Changelog
 - Added SlingKicker tool, thx @ilikesn0w
 - Added SimpleTextInputEx protocol on top of AppleEvent, thx @ilikesn0w
 - Fixed OpenCanopy compatibility with older AppleEvent from Mac Firmware, thx @ilikesn0w
-- Fixed potential incorrect memory map size with RebuildAppleMemoryMap enabled, thx @
-Ersiter
+- Fixed potential incorrect memory map size with RebuildAppleMemoryMap enabled, thx @Ersiter
 - Fixed potential incorrect memory map size with SyncRuntimePermissions enabled
 - Added SdCard icon to OpenCanopy, thx @ilikesn0w
 - Fixed booter patch compatibility with modern UEFI firmware supporting W^X, thx @cook0001
