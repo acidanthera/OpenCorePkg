@@ -2,6 +2,7 @@
 
 * OcAcpiLib — ACPI injector and patcher
 * OcAppleBootPolicyLib — Apple bless protocol implementation
+* OcAppleFirmwarePasswordLib — Apple firmware password protocol implementation
 * OcAppleKernelLib — Apple kernelspace injector and patcher
 * OcCompressionLib — Misc compression and decompression (LZSS, LZVN, ZLIB)
 * OcAppleChunklistLib — Apple chunklist (e.g. for dmg hashes) handling library
@@ -15,7 +16,6 @@
 * OcDevicePathLib — Device path management and transformation
 * OcDevicePropertyLib — Apple device property protocol implementation
 * OcFileLib — Supplemental file I/O
-* OcFirmwarePasswordLib — Apple firmware password protocol implementation
 * OcGuardLib — Basic sanity checking (static assertions, overflow maths)
 * OcMachoLib — Mach-O image handling and transformation
 * OcMiscLib — Miscellaneous stuff not fitting elsewhere
@@ -23,6 +23,7 @@
 * OcPngLib — PNG image decoding
 * OcRtcLib — CMOS memory access
 * OcSerializeLib — PLIST document deserialization
+* OcSimpleTextInputLib — SimpleTextInputEx protocol implementation
 * OcSmbiosLib — Apple-specific SMBIOS data configuration
 * OcStorageLib — Resource storage abstraction (from e.g. FS I/O)
 * OcStringLib — String handling and management
