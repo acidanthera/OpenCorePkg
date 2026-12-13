@@ -16,6 +16,7 @@ Ersiter
 - Added disc tray ejection/injection on supported firmware on F12, thx @ilikesn0w
 - Fixed OpenHfsPlus failing to files with more than 8 fragments, thx @startergo
 - Fixed ProvideCurrentCpuInfo quirk on select laptop CPUs with E-cores, thx @lzhoang2801
+- Added ChassisType and DeviceColors platform information configuration, thx @ilikesn0w
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
