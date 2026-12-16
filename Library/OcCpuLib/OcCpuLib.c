@@ -655,6 +655,13 @@ ScanAmdProcessor (
     Cpu->FSBFrequency        = (Cpu->ExtFamily == AMD_CPU_EXT_FAMILY_0FH) ? 200000000 : 100000000;
     NominalFrequency         = InternalCalculateTSCFromPState (Cpu->CPUFrequencyFromTSC, &Cpu->FSBFrequency);
     Cpu->CPUFrequency        = (Cpu->CPUFrequencyFromTSC != 0) ? Cpu->CPUFrequencyFromTSC : NominalFrequency;
+
+    DEBUG ((
+      DEBUG_INFO,
+      "OCCPU: CPUFrequencyFromPState %11LuHz %5LuMHz\n",
+      NominalFrequency,
+      DivU64x32 (NominalFrequency, 1000000)
+      ));
   }
 
   //
