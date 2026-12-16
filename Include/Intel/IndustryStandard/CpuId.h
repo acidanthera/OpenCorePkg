@@ -105,7 +105,10 @@
 // The CPUID_EXTFEATURE_XXX values define 64-bit values
 // returned in %ecx:%edx to a CPUID request with %eax of 0x80000007:
 
-#define CPUID_EXTFEATURE_TSCI  BIT8    ///< TSC Invariant
+#define CPUID_EXTFEATURE_FID        BIT1    ///< Frequency ID control
+#define CPUID_EXTFEATURE_HW_PSTATE  BIT7    ///< Hardware P-state control
+#define CPUID_EXTFEATURE_TSCI       BIT8    ///< TSC Invariant
+#define CPUID_EXTFEATURE_CPB        BIT9    ///< Core performance boost
 
 // When the EAX register contains a value of 2, the CPUID instruction loads
 // the EAX, EBX, ECX, and EDX registers with descriptors that indicate the

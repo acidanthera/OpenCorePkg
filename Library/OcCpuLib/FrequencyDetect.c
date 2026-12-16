@@ -642,6 +642,174 @@ InternalCalculateARTFrequencyIntel (
   return ARTFrequency;
 }
 
+STATIC
+UINT64
+GetAmdLegacyPState0 (
+  IN UINT32  ExtFamily,
+  IN UINT32  PowerFeatures
+  )
+{
+  UINT64  MmioBase;
+  UINT32  BoostControl;
+  UINT32  BoostStates;
+
+  BoostStates = 0;
+  if ((PowerFeatures & CPUID_EXTFEATURE_CPB) != 0) {
+    //
+    // Boost states precede software P0. D18F4x15C is beyond the CF8 window.
+    //
+    MmioBase = AsmReadMsr64 (K10_MMIO_CFG_BASE);
+    if ((MmioBase & BIT0) == 0) {
+      return 0;
+    }
+
+    MmioBase &= 0x0000FFFFFFF00000ULL;
+    if ((MmioBase == 0) || (MmioBase > MAX_UINTN)) {
+      return 0;
+    }
+
+    BoostControl = MmioRead32 ((UINTN)MmioBase + PCI_LIB_ADDRESS (0, 0x18, 4, 0x15C));
+    if (BoostControl == MAX_UINT32) {
+      return 0;
+    }
+
+    BoostStates = BitFieldRead32 (BoostControl, 2, (ExtFamily == AMD_CPU_EXT_FAMILY_10H) ? 2 : 4);
+  }
+
+  return AsmReadMsr64 (K10_PSTATE_0 + BoostStates);
+}
+
+UINT64
+InternalCalculateTSCFromPState (
+  IN     UINT64  MeasuredFrequency,
+  IN OUT UINT64  *FSBFrequency  OPTIONAL
+  )
+{
+  UINT32                  Vendor;
+  UINT32                  MaxExtId;
+  CPUID_VERSION_INFO_EAX  Version;
+  CPUID_VERSION_INFO_ECX  Features;
+  UINT32                  CpuidEdx;
+  UINT32                  PowerFeatures;
+  UINT32                  ExtFamily;
+  UINT64                  PState;
+  UINT32                  Fid;
+  UINT32                  Did;
+  UINT32                  Multiplier;
+  UINT32                  Divisor;
+
+  AsmCpuid (CPUID_SIGNATURE, NULL, &Vendor, NULL, NULL);
+  if ((Vendor != CPUID_VENDOR_AMD) || ((AsmReadCs () & 3U) != 0)) {
+    return 0;
+  }
+
+  AsmCpuid (CPUID_VERSION_INFO, &Version.Uint32, NULL, &Features.Uint32, &CpuidEdx);
+  if (  (Version.Bits.FamilyId != AMD_CPU_FAMILY)
+     || (Features.Bits.ParaVirtualized != 0)
+     || ((CpuidEdx & CPUID_FEATURE_MSR) == 0))
+  {
+    return 0;
+  }
+
+  AsmCpuid (CPUID_EXTENDED_FUNCTION, &MaxExtId, NULL, NULL, NULL);
+  if (MaxExtId < CPUID_EXTENDED_TIME_STAMP_COUNTER) {
+    return 0;
+  }
+
+  AsmCpuid (CPUID_EXTENDED_TIME_STAMP_COUNTER, NULL, NULL, NULL, &PowerFeatures);
+  ExtFamily = Version.Bits.ExtendedFamilyId;
+  if (ExtFamily == AMD_CPU_EXT_FAMILY_0FH) {
+    if (  (FSBFrequency != NULL) && (MeasuredFrequency != 0)
+       && ((PowerFeatures & CPUID_EXTFEATURE_FID) != 0))
+    {
+      //
+      // On Family 0Fh the TSC counts at the current operating frequency,
+      // so use the current FID irrespective of the current P-state.
+      // Assumes the FID has remained unchanged since the TSC frequency
+      // was measured.
+      //
+      PState        = AsmReadMsr64 (K8_FIDVID_STATUS);
+      Fid           = (UINT32)BitFieldRead64 (PState, 0, 5);
+      *FSBFrequency = DivU64x32 (MultU64x32 (MeasuredFrequency, 2), Fid + 8);
+    }
+
+    return 0;
+  }
+
+  //
+  // This code does not assume the CPU operates in P0. We check for an
+  // invariant TSC and hardware P-state support below. On Families 10h,
+  // 15h and 16h we additionally check HWCR[TscFreqSel] to ensure the TSC
+  // counts at the nominal P0 frequency. On Families 17h, 19h and 1Ah we
+  // assume this by design. The corresponding bus ratio can therefore be
+  // obtained directly from the P0 definition without switching to P0.
+  //
+  if (  ((PowerFeatures & CPUID_EXTFEATURE_TSCI) == 0)
+     || ((PowerFeatures & CPUID_EXTFEATURE_HW_PSTATE) == 0))
+  {
+    return 0;
+  }
+
+  switch (ExtFamily) {
+    case AMD_CPU_EXT_FAMILY_10H:
+    case AMD_CPU_EXT_FAMILY_15H:
+    case AMD_CPU_EXT_FAMILY_16H:
+      if ((AsmReadMsr64 (K10_HWCR) & BIT24) == 0) {
+        return 0;
+      }
+
+      PState = GetAmdLegacyPState0 (ExtFamily, PowerFeatures);
+      Fid    = (UINT32)BitFieldRead64 (PState, 0, 5);
+      Did    = (UINT32)BitFieldRead64 (PState, 6, 8);
+      if (Did > 4) {
+        return 0;
+      }
+
+      Multiplier = Fid + 0x10;
+      Divisor    = 1U << Did;
+      break;
+
+    case AMD_CPU_EXT_FAMILY_17H:
+    case AMD_CPU_EXT_FAMILY_19H:
+      PState = AsmReadMsr64 (K10_PSTATE_0);
+      Fid    = (UINT32)BitFieldRead64 (PState, 0, 7);
+      Did    = (UINT32)BitFieldRead64 (PState, 8, 13);
+      if (  (Fid < 0x10) || (Did < 8) || (Did > 0x30)
+         || ((Did > 0x1A) && ((Did & 1U) != 0)))
+      {
+        return 0;
+      }
+
+      Multiplier = Fid * 2;
+      Divisor    = Did;
+      break;
+
+    case AMD_CPU_EXT_FAMILY_1AH:
+      PState = AsmReadMsr64 (K10_PSTATE_0);
+      Fid    = (UINT32)BitFieldRead64 (PState, 0, 11);
+      if (Fid < 0x10) {
+        return 0;
+      }
+
+      Multiplier = Fid;
+      Divisor    = 20;
+      break;
+
+    default:
+      return 0;
+  }
+
+  if ((PState & BIT63) == 0) {
+    return 0;
+  }
+
+  if ((FSBFrequency != NULL) && (MeasuredFrequency != 0)) {
+    *FSBFrequency = DivU64x32 (MultU64x32 (MeasuredFrequency, Divisor), Multiplier);
+  }
+
+  return DivU64x32 (MultU64x32 (100000000, Multiplier), Divisor);
+}
+
 UINT64
 InternalCalculateVMTFrequency (
   OUT UINT64   *FSBFrequency     OPTIONAL,
@@ -769,7 +937,6 @@ OcGetTSCFrequency (
   // For Intel platforms (the vendor check is covered by the callee), prefer
   // the CPU Frequency derieved from the ART, as the PM timer might not be
   // available (e.g. 300 series chipsets).
-  // TODO: For AMD, the base clock can be determined from P-registers.
   //
   InternalCalculateARTFrequencyIntel (&CPUFrequency, NULL, FALSE);
   if (CPUFrequency == 0) {
@@ -778,6 +945,10 @@ OcGetTSCFrequency (
       CPUFrequency = InternalCalculateTSCFromApplePlatformInfo (NULL, FALSE);
       if (CPUFrequency == 0) {
         CPUFrequency = InternalCalculateTSCFromPMTimer (FALSE);
+        if (CPUFrequency == 0) {
+          CPUFrequency = InternalCalculateTSCFromPState (0, NULL);
+        }
+
         if (CPUFrequency == 0) {
           //
           // Assume at least some frequency, so that we always work.

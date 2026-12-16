@@ -159,6 +159,20 @@ InternalCalculateARTFrequencyIntel (
   );
 
 /**
+  Obtain the nominal AMD TSC frequency.
+
+  @param[in]     MeasuredFrequency  Measured TSC frequency in Hz, or zero.
+  @param[in,out] FSBFrequency       Updated bus frequency if available.
+
+  @retval  Nominal TSC frequency in Hz, or zero.
+**/
+UINT64
+InternalCalculateTSCFromPState (
+  IN     UINT64  MeasuredFrequency,
+  IN OUT UINT64  *FSBFrequency  OPTIONAL
+  );
+
+/**
   Calculate the CPU frequency via VMT for hypervisors
 
   @param[out] FSBFrequency     FSB frequency, optional.

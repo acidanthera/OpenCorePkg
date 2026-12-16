@@ -633,11 +633,7 @@ ScanAmdProcessor (
 {
   UINT32   CpuidEbx;
   UINT32   CpuidEcx;
-  UINT64   CofVid;
-  UINT8    CoreFrequencyID;
-  UINT8    CoreDivisorID;
-  UINT8    Divisor;
-  UINT8    MaxBusRatio;
+  UINT64   NominalFrequency;
   BOOLEAN  Recalculate;
 
   //
@@ -652,15 +648,13 @@ ScanAmdProcessor (
   DEBUG_CODE_END ();
 
   //
-  // get TSC Frequency calculated in OcTimerLib, unless we got it already from virtualization extensions.
-  // FIXME(1): This code assumes the CPU operates in P0.  Either ensure it does
-  //           and raise the mode on demand, or adapt the logic to consider
-  //           both the operating and the nominal frequency, latter for
-  //           the invariant TSC.
+  // Get TSC frequency calculated during OcTimerLib initialisation, unless we got it already from virtualization extensions.
   //
   if (Cpu->CPUFrequencyFromVMT == 0) {
     Cpu->CPUFrequencyFromTSC = InternalCalculateTSCFromPMTimer (Recalculate);
-    Cpu->CPUFrequency        = Cpu->CPUFrequencyFromTSC;
+    Cpu->FSBFrequency        = (Cpu->ExtFamily == AMD_CPU_EXT_FAMILY_0FH) ? 200000000 : 100000000;
+    NominalFrequency         = InternalCalculateTSCFromPState (Cpu->CPUFrequencyFromTSC, &Cpu->FSBFrequency);
+    Cpu->CPUFrequency        = (Cpu->CPUFrequencyFromTSC != 0) ? Cpu->CPUFrequencyFromTSC : NominalFrequency;
   }
 
   //
@@ -684,59 +678,10 @@ ScanAmdProcessor (
   }
 
   if (Cpu->Family == AMD_CPU_FAMILY) {
-    Divisor         = 0;
-    CoreFrequencyID = 0;
-    CoreDivisorID   = 0;
-    MaxBusRatio     = 0;
-
     switch (Cpu->ExtFamily) {
-      case AMD_CPU_EXT_FAMILY_1AH:
-        if (Cpu->CPUFrequencyFromVMT == 0) {
-          CofVid          = AsmReadMsr64 (K10_PSTATE_STATUS);
-          CoreFrequencyID = (UINT8)BitFieldRead64 (CofVid, 0, 11); // 12-bit field for FID
-
-          // On AMD Family 1Ah and later, if the Frequency ID (FID) exceeds 0x0f,
-          // the core frequency is scaled by a factor of 5. This scaling behavior
-          // is based on Linux kernel logic for handling higher frequency multipliers
-          // in newer AMD CPUs, where the FID no longer directly correlates to the
-          // bus ratio.
-          if (CoreFrequencyID > 0x0f) {
-            CoreFrequencyID *= 5;
-          }
-
-          MaxBusRatio = (UINT8)(CoreFrequencyID);
-        }
-
-        //
-        // Get core count from CPUID
-        //
-        if (Cpu->MaxExtId >= 0x8000001E) {
-          AsmCpuid (0x8000001E, NULL, &CpuidEbx, NULL, NULL);
-          Cpu->CoreCount = (UINT16)DivU64x32 (
-                                     Cpu->ThreadCount,
-                                     (BitFieldRead32 (CpuidEbx, 8, 15) + 1)
-                                     );
-        }
-
-        break;
       case AMD_CPU_EXT_FAMILY_17H:
       case AMD_CPU_EXT_FAMILY_19H:
-        if (Cpu->CPUFrequencyFromVMT == 0) {
-          CofVid          = AsmReadMsr64 (K10_PSTATE_STATUS);
-          CoreFrequencyID = (UINT8)BitFieldRead64 (CofVid, 0, 7);
-          CoreDivisorID   = (UINT8)BitFieldRead64 (CofVid, 8, 13);
-          if (CoreDivisorID > 0ULL) {
-            //
-            // Sometimes incorrect hypervisor configuration will lead to dividing by zero,
-            // but these variables will not be used under hypervisor, so just skip these.
-            //
-            MaxBusRatio = (UINT8)(CoreFrequencyID / CoreDivisorID * 2);
-          }
-        }
-
-        //
-        // Get core count from CPUID
-        //
+      case AMD_CPU_EXT_FAMILY_1AH:
         if (Cpu->MaxExtId >= 0x8000001E) {
           AsmCpuid (0x8000001E, NULL, &CpuidEbx, NULL, NULL);
           Cpu->CoreCount = (UINT16)DivU64x32 (
@@ -746,79 +691,13 @@ ScanAmdProcessor (
         }
 
         break;
+
+      case AMD_CPU_EXT_FAMILY_0FH:
       case AMD_CPU_EXT_FAMILY_10H:
       case AMD_CPU_EXT_FAMILY_15H:
       case AMD_CPU_EXT_FAMILY_16H:
-        if (Cpu->CPUFrequencyFromVMT == 0) {
-          // FIXME: Please refer to FIXME(1) for the MSR used here.
-          CofVid          = AsmReadMsr64 (K10_COFVID_STATUS);
-          CoreFrequencyID = (UINT8)BitFieldRead64 (CofVid, 0, 5);
-          CoreDivisorID   = (UINT8)BitFieldRead64 (CofVid, 6, 8);
-          Divisor         = 1U << CoreDivisorID;
-          //
-          // BKDG for AMD Family 15h Models 10h-1Fh Processors (42300 Rev 3.12)
-          // Core current operating frequency in MHz. CoreCOF = 100 *
-          // (MSRC001_00[6B:64][CpuFid] + 10h) / (2 ^ MSRC001_00[6B:64][CpuDid]).
-          //
-          if (Divisor > 0ULL) {
-            //
-            // Sometimes incorrect hypervisor configuration will lead to dividing by zero,
-            // but these variables will not be used under hypervisor, so just skip these.
-            //
-            MaxBusRatio = (UINT8)((CoreFrequencyID + 0x10) / Divisor);
-          }
-        }
-
-        //
-        // AMD 10h, 15h, and 16h CPUs don't support hyperthreading,
-        // so the core count is equal to the thread count.
-        //
         Cpu->CoreCount = Cpu->ThreadCount;
         break;
-      case AMD_CPU_EXT_FAMILY_0FH:
-        if (Cpu->CPUFrequencyFromVMT == 0) {
-          // FIXME: Please refer to FIXME(1) for the MSR used here.
-          CofVid          = AsmReadMsr64 (K8_FIDVID_STATUS);
-          CoreFrequencyID = (UINT8)BitFieldRead64 (CofVid, 0, 5);
-
-          // Frequency ID directly specifies the clock multiplier as a 6-bit coding.
-          // Coding starts at x4.
-          MaxBusRatio = (CoreFrequencyID / 2) + 4;
-        }
-
-        //
-        // AMD 0Fh CPUs don't support hyperthreading,
-        // so the core count is equal to the thread count.
-        //
-        Cpu->CoreCount = Cpu->ThreadCount;
-        break;
-      default:
-        return;
-    }
-
-    DEBUG ((
-      DEBUG_INFO,
-      "OCCPU: FID %u DID %u Divisor %u MaxBR %u\n",
-      CoreFrequencyID,
-      CoreDivisorID,
-      Divisor,
-      MaxBusRatio
-      ));
-
-    //
-    // When under virtualization this information is already available to us.
-    //
-    if (Cpu->CPUFrequencyFromVMT == 0) {
-      //
-      // Sometimes incorrect hypervisor configuration will lead to dividing by zero.
-      //
-      if (MaxBusRatio == 0) {
-        Cpu->FSBFrequency = 100000000; // 100 MHz like Intel part.
-      } else if (Cpu->ExtFamily == AMD_CPU_EXT_FAMILY_1AH) {
-        Cpu->FSBFrequency = DivU64x32 (Cpu->CPUFrequency, CoreFrequencyID);  // No divisor for Family 1Ah
-      } else {
-        Cpu->FSBFrequency = DivU64x32 (Cpu->CPUFrequency, MaxBusRatio);
-      }
     }
   }
 }

@@ -183,8 +183,10 @@ typedef enum {
 )
 
 #define K8_FIDVID_STATUS   0xC0010042
+#define K10_HWCR           0xC0010015
+#define K10_MMIO_CFG_BASE  0xC0010058
+#define K10_PSTATE_0       0xC0010064
 #define K10_COFVID_STATUS  0xC0010071
-#define K10_PSTATE_STATUS  0xC0010064
 
 #define CPU_MODEL_WILLAMETTE      0x01 ///< Willamette, Foster
 #define CPU_MODEL_NORTHWOOD       0x02 ///< Northwood, Prestonia, Gallatin
