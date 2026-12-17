@@ -1,7 +1,6 @@
 OpenCore Changelog
 ==================
 #### v1.0.9
-- Added P-state based CPU and bus frequency detection for AMD processors
 - Made pressed buttons darker instead of highlighting them in OpenCanopy, thx @ilikesn0w
 - Added minor configuration sample improvements, thx @ilikesn0w
 - Fixed not detecting CD/DVD media type in boot picker leading to incorrect icon selection, thx @ilikesn0w
@@ -17,6 +16,7 @@ OpenCore Changelog
 - Fixed OpenHfsPlus failing to files with more than 8 fragments, thx @startergo
 - Fixed ProvideCurrentCpuInfo quirk on select laptop CPUs with E-cores, thx @lzhoang2801
 - Added ChassisType and DeviceColors platform information configuration, thx @ilikesn0w
+- Added P-state based CPU and bus frequency detection for AMD processors
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
