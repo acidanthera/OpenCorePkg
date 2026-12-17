@@ -15,6 +15,8 @@
 #include <Library/OcAppleFirmwarePasswordLib.h>
 #include <Library/OcMiscLib.h>
 
+STATIC BOOLEAN  mOcPasswordEnabled;
+
 STATIC
 EFI_STATUS
 EFIAPI
@@ -24,6 +26,10 @@ AppleFirmwarePasswordIsSet (
 {
   if ((This == NULL) || (This->Signature != APPLE_FIRMWARE_PASSWORD_PROTOCOL_SIGNATURE)) {
     return EFI_INVALID_PARAMETER;
+  }
+
+  if (mOcPasswordEnabled) {
+    return EFI_SUCCESS;
   }
 
   return EFI_NOT_FOUND;
@@ -57,6 +63,9 @@ AppleFirmwarePasswordGetMode (
   }
 
   ZeroMem (Info, sizeof (*Info));
+  if (mOcPasswordEnabled) {
+    Info->Mode = 1;
+  }
 
   return EFI_SUCCESS;
 }
@@ -71,7 +80,8 @@ STATIC APPLE_FIRMWARE_PASSWORD_PROTOCOL  mAppleFirmwarePasswordProtocol = {
 
 APPLE_FIRMWARE_PASSWORD_PROTOCOL *
 OcAppleFirmwarePasswordInstallProtocol (
-  IN BOOLEAN  Reinstall
+  IN BOOLEAN  Reinstall,
+  IN BOOLEAN  PasswordEnabled
   )
 {
   EFI_STATUS                        Status;
@@ -95,6 +105,8 @@ OcAppleFirmwarePasswordInstallProtocol (
       return FwPass;
     }
   }
+
+  mOcPasswordEnabled = PasswordEnabled;
 
   NewHandle = NULL;
   Status    = gBS->InstallMultipleProtocolInterfaces (

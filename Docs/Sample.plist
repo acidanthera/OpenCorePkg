@@ -2428,6 +2428,8 @@
 			<false/>
 			<key>AppleEg2Info</key>
 			<false/>
+			<key>AppleFirmwarePassword</key>
+			<false/>
 			<key>AppleFramebufferInfo</key>
 			<false/>
 			<key>AppleImageConversion</key>

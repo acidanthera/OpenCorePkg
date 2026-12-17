@@ -728,6 +728,7 @@ OC_DECLARE (OC_UEFI_OUTPUT)
   _(BOOLEAN                     , AppleBootPolicy             ,     , FALSE  , ()) \
   _(BOOLEAN                     , AppleDebugLog               ,     , FALSE  , ()) \
   _(BOOLEAN                     , AppleEg2Info                ,     , FALSE  , ()) \
+  _(BOOLEAN                     , AppleFirmwarePassword       ,     , FALSE  , ()) \
   _(BOOLEAN                     , AppleFramebufferInfo        ,     , FALSE  , ()) \
   _(BOOLEAN                     , AppleImageConversion        ,     , FALSE  , ()) \
   _(BOOLEAN                     , AppleImg4Verification       ,     , FALSE  , ()) \

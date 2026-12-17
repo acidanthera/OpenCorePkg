@@ -24,6 +24,7 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 #include <Library/OcAfterBootCompatLib.h>
 #include <Library/OcAppleBootPolicyLib.h>
 #include <Library/OcAppleEventLib.h>
+#include <Library/OcAppleFirmwarePasswordLib.h>
 #include <Library/OcAppleImageConversionLib.h>
 #include <Library/OcAudioLib.h>
 #include <Library/OcBootManagementLib.h>
@@ -391,6 +392,10 @@ OcReinstallProtocols (
   CONST CHAR8  *AppleEventMode;
   BOOLEAN      InstallAppleEvent;
   BOOLEAN      OverrideAppleEvent;
+
+  if (OcAppleFirmwarePasswordInstallProtocol (Config->Uefi.ProtocolOverrides.AppleFirmwarePassword, Config->Misc.Security.EnablePassword) == NULL) {
+    DEBUG ((DEBUG_INFO, "OC: Failed to install firmware password protocol\n"));
+  }
 
   if (OcAudioInstallProtocols (
         Config->Uefi.ProtocolOverrides.AppleAudio,

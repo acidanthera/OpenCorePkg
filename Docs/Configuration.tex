@@ -4163,6 +4163,7 @@ nvram 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:boot-log |
   \item \texttt{AAPL} --- OcLogAggregatorLib, Apple EfiBoot logging
   \item \texttt{OCABC} --- OcAfterBootCompatLib
   \item \texttt{OCAE} --- OcAppleEventLib
+  \item \texttt{OCAFWP} --- OcAppleFirmwarePasswordLib
   \item \texttt{OCAK} --- OcAppleKernelLib
   \item \texttt{OCAU} --- OcAudioLib
   \item \texttt{OCA} --- OcAcpiLib
@@ -9110,6 +9111,13 @@ OpenCore is installed, in order for the \texttt{Launchd.command} script to work 
   \emph{Note 2}: On systems without native
   support for \texttt{ForceDisplayRotationInEFI}, \texttt{DirectGopRendering=true}
   is also required for this setting to have an effect.
+
+\item
+  \texttt{AppleFirmwarePassword}\\
+  \textbf{Type}: \texttt{plist\ boolean}\\
+  \textbf{Failsafe}: \texttt{false}\\
+  \textbf{Description}: Replaces the Apple Firmware Password protocol with a builtin
+  version.
 
 \item
   \texttt{AppleFramebufferInfo}\\

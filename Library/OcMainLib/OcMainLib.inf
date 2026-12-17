@@ -79,6 +79,7 @@
   OcApfsLib
   OcAppleBootPolicyLib
   OcAppleEventLib
+  OcAppleFirmwarePasswordLib
   OcAppleImageConversionLib
   OcAudioLib
   OcInputLib
