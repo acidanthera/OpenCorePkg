@@ -62,6 +62,7 @@ CONST CHAR8 *
   [ICON_DOT]                = "Dot",
   [ICON_ENTER]              = "Enter",
   [ICON_LOCK]               = "Lock",
+  [ICON_CAPS_LOCK]          = "CapsLock",
   [ICON_GENERIC_HDD]        = "HardDrive",
   [ICON_APPLE]              = "Apple",
   [ICON_APPLE_RECOVERY]     = "AppleRecv",
@@ -516,6 +517,10 @@ InternalContextConstruct (
     } else if (Index == ICON_DOT) {
       ImageWidth    = PASSWORD_DOT_DIMENSION;
       ImageHeight   = PASSWORD_DOT_DIMENSION;
+      AllowLessSize = TRUE;
+    } else if (Index == ICON_CAPS_LOCK) {
+      ImageWidth    = CAPS_LOCK_WIDTH;
+      ImageHeight   = CAPS_LOCK_HEIGHT;
       AllowLessSize = TRUE;
     } else {
       ImageWidth  = BOOT_ENTRY_ICON_DIMENSION;

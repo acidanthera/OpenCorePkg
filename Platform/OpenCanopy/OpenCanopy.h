@@ -10,6 +10,7 @@
 
 #include <Library/OcBootManagementLib.h>
 #include <Protocol/GraphicsOutput.h>
+#include <Protocol/AppleEvent.h>
 #include <Protocol/SimpleTextIn.h>
 
 typedef struct GUI_OBJ_              GUI_OBJ;
@@ -40,9 +41,10 @@ typedef struct {
 typedef OC_PICKER_KEY_INFO GUI_KEY_EVENT;
 
 struct GUI_KEY_CONTEXT_ {
-  OC_PICKER_CONTEXT    *Context;
-  OC_PICKER_KEY_MAP    KeyFilter;
-  OC_MODIFIER_MAP      OcModifiers;
+  OC_PICKER_CONTEXT       *Context;
+  OC_PICKER_KEY_MAP       KeyFilter;
+  OC_MODIFIER_MAP         OcModifiers;
+  APPLE_EVENT_PROTOCOL    *AppleEvent;
 };
 
 typedef

@@ -240,6 +240,7 @@ These icons are not directly related to boot entry flavours, but they are includ
  - **Enter** - password entry enter symbol
  - **Left** - additional picker entries to left
  - **Lock** - password lock
+ - **CapsLock** - caps lock indicator
  - **Password** - password entry text area
  - **Restart** - additional button: restart
  - **Right** - additional picker entries to right

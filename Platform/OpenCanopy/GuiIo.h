@@ -95,6 +95,11 @@ GuiKeyReset (
   );
 
 BOOLEAN
+GuiKeyIsCapsLockOn (
+  IN GUI_KEY_CONTEXT  *Context
+  );
+
+BOOLEAN
 GuiKeyGetEvent (
   IN OUT GUI_KEY_CONTEXT  *Context,
   OUT    GUI_KEY_EVENT    *Event
