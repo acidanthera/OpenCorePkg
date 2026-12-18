@@ -113,7 +113,7 @@ GuiIcnsToImageIcon (
 
       if (!EFI_ERROR (Status) && (MatchWidth > 0) && (MatchHeight > 0)) {
         if (AllowLess
-          ? (  (Image->Width >  MatchWidth * Scale) || (Image->Height >  MatchWidth * Scale)
+          ? (  (Image->Width >  MatchWidth * Scale) || (Image->Height >  MatchHeight * Scale)
             || (Image->Width == 0) || (Image->Height == 0))
           : ((Image->Width != MatchWidth * Scale) || (Image->Height != MatchHeight * Scale)))
         {
