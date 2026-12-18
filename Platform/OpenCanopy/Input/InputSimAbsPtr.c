@@ -277,6 +277,38 @@ GuiPointerReset (
   Context->LockedBy = PointerUnlocked;
 }
 
+BOOLEAN
+GuiPointerIsAppleEventRevisionLatest (
+  IN GUI_POINTER_CONTEXT  *Context
+  )
+{
+  ASSERT (Context != NULL);
+  ASSERT (Context->AppleEvent != NULL);
+
+  if (Context->AppleEvent->Revision <= APPLE_EVENT_PROTOCOL_REVISION_MINIMUM) {
+    return FALSE;
+  }
+
+  return TRUE;
+}
+
+BOOLEAN
+GuiPointerIsCapsLockOn (
+  IN GUI_POINTER_CONTEXT  *Context
+  )
+{
+  BOOLEAN  CapsLockOn;
+
+  ASSERT (Context != NULL);
+  ASSERT (Context->AppleEvent != NULL);
+
+  CapsLockOn = FALSE;
+
+  Context->AppleEvent->IsCapsLockOn (&CapsLockOn);
+
+  return CapsLockOn;
+}
+
 VOID
 GuiPointerGetPosition (
   IN OUT GUI_POINTER_CONTEXT  *Context,

@@ -48,9 +48,12 @@ extern GUI_PASSWORD_BOX   mPasswordBox;
 extern GUI_OBJ_CLICKABLE  mPasswordEnter;
 extern GUI_OBJ_CHILD      mPasswordLock;
 extern GUI_OBJ_CHILD      mPasswordBoxContainer;
+extern GUI_OBJ_CHILD      mCapsLockIndicator;
 
 // FIXME: Create one context for drawing, pointers, and keys.
 extern GUI_POINTER_CONTEXT  *mPointerContext;
+
+STATIC BOOLEAN  mCapsLockOn = FALSE;
 
 STATIC GUI_INTERPOLATION  mPasswordIncorrectInterpol = {
   GuiInterpolTypeLinear,
@@ -515,6 +518,91 @@ InternalPasswordBoxDraw (
   }
 }
 
+VOID
+InternalCapsLockDraw (
+  IN OUT GUI_OBJ                  *This,
+  IN OUT GUI_DRAWING_CONTEXT      *DrawContext,
+  IN     BOOT_PICKER_GUI_CONTEXT  *Context,
+  IN     INT64                    BaseX,
+  IN     INT64                    BaseY,
+  IN     UINT32                   OffsetX,
+  IN     UINT32                   OffsetY,
+  IN     UINT32                   Width,
+  IN     UINT32                   Height,
+  IN     UINT8                    Opacity
+  )
+{
+  CONST GUI_IMAGE  *CapsLockImage;
+
+  CapsLockImage = &Context->Icons[ICON_CAPS_LOCK][ICON_TYPE_BASE];
+  if (!mCapsLockOn || (CapsLockImage->Buffer == NULL)) {
+    return;
+  }
+
+  GuiDrawToBuffer (
+    CapsLockImage,
+    Opacity,
+    DrawContext,
+    BaseX,
+    BaseY,
+    OffsetX,
+    OffsetY,
+    Width,
+    Height
+    );
+}
+
+BOOLEAN
+InternalCapsLockAnimate (
+  IN     BOOT_PICKER_GUI_CONTEXT  *Context,
+  IN OUT GUI_DRAWING_CONTEXT      *DrawContext,
+  IN     UINT64                   CurrentTime
+  )
+{
+  BOOLEAN  CLockOn;
+
+  if ((mPointerContext != NULL) && GuiPointerIsAppleEventRevisionLatest (mPointerContext)) {
+    CLockOn = GuiPointerIsCapsLockOn (mPointerContext);
+  } else {
+    //
+    // AppleEvent revisions lower than 0x00000007 don't have
+    // IsCapsLockOn, so try to get it using KeyMapAggregator.
+    //
+    CLockOn = GuiKeyIsCapsLockOn (mKeyContext);
+  }
+
+  if (CLockOn != mCapsLockOn) {
+    mCapsLockOn = CLockOn;
+    GuiRequestDraw (
+      (UINT32)(mPasswordBoxContainer.Obj.OffsetX + mCapsLockIndicator.Obj.OffsetX),
+      (UINT32)(mPasswordBoxContainer.Obj.OffsetY + mCapsLockIndicator.Obj.OffsetY),
+      mCapsLockIndicator.Obj.Width,
+      mCapsLockIndicator.Obj.Height
+      );
+  }
+
+  return FALSE;
+}
+
+STATIC GUI_ANIMATION  mCapsLockAnimation = {
+  INITIALIZE_LIST_HEAD_VARIABLE (mCapsLockAnimation.Link),
+  NULL,
+  InternalCapsLockAnimate
+};
+
+GLOBAL_REMOVE_IF_UNREFERENCED GUI_OBJ_CHILD  mCapsLockIndicator = {
+  {
+    0, 0, 0, 0, 0xFF,
+    InternalCapsLockDraw,
+    NULL,
+    GuiObjDelegatePtrEvent,
+    NULL,
+    0,
+    NULL
+  },
+  &mPasswordBoxContainer.Obj
+};
+
 GUI_OBJ *
 InternalPasswordEnterPtrEvent (
   IN OUT GUI_OBJ                  *This,
@@ -690,7 +778,8 @@ GLOBAL_REMOVE_IF_UNREFERENCED GUI_OBJ_CLICKABLE  mPasswordEnter = {
 
 STATIC GUI_OBJ_CHILD  *mPasswordBoxContainerChildren[] = {
   &mPasswordBox.Hdr,
-  &mPasswordEnter.Hdr
+  &mPasswordEnter.Hdr,
+  &mCapsLockIndicator
 };
 
 GLOBAL_REMOVE_IF_UNREFERENCED GUI_OBJ_CHILD  mPasswordBoxContainer = {
@@ -759,11 +848,13 @@ PasswordViewInitialize (
   CONST GUI_IMAGE  *BoxImage;
   CONST GUI_IMAGE  *DotImage;
   CONST GUI_IMAGE  *EnterImage;
+  CONST GUI_IMAGE  *CapsLockImage;
   UINT32           EnterOffset;
   UINT32           BoxOffset;
   UINT32           ImageMidOffset;
   UINT32           FirstOffset;
   UINT32           EnterInternalOffset;
+  UINT32           CapsLockReserve;
 
   mKeyContext->KeyFilter = OC_PICKER_KEYS_FOR_TYPING;
 
@@ -778,10 +869,17 @@ PasswordViewInitialize (
       : &mPasswordViewContextMinimal
     );
 
-  LockImage  = &GuiContext->Icons[ICON_LOCK][ICON_TYPE_BASE];
-  BoxImage   = &GuiContext->Icons[ICON_PASSWORD][ICON_TYPE_BASE];
-  DotImage   = &GuiContext->Icons[ICON_DOT][ICON_TYPE_BASE];
-  EnterImage = &GuiContext->Icons[ICON_ENTER][ICON_TYPE_BASE];
+  LockImage     = &GuiContext->Icons[ICON_LOCK][ICON_TYPE_BASE];
+  BoxImage      = &GuiContext->Icons[ICON_PASSWORD][ICON_TYPE_BASE];
+  DotImage      = &GuiContext->Icons[ICON_DOT][ICON_TYPE_BASE];
+  EnterImage    = &GuiContext->Icons[ICON_ENTER][ICON_TYPE_BASE];
+  CapsLockImage = &GuiContext->Icons[ICON_CAPS_LOCK][ICON_TYPE_BASE];
+
+  if (CapsLockImage->Buffer != NULL) {
+    CapsLockReserve = CapsLockImage->Width + PASSWORD_CAPS_LOCK_SPACE * DrawContext->Scale;
+  } else {
+    CapsLockReserve = 0;
+  }
 
   if (EnterImage->Height > BoxImage->Height) {
     BoxOffset   = (EnterImage->Height - BoxImage->Height) / 2;
@@ -816,7 +914,7 @@ PasswordViewInitialize (
 
   mPasswordBox.Hdr.Obj.Width   = BoxImage->Width;
   mPasswordBox.Hdr.Obj.Height  = BoxImage->Height;
-  mPasswordBox.Hdr.Obj.OffsetX = 0;
+  mPasswordBox.Hdr.Obj.OffsetX = CapsLockReserve;
   mPasswordBox.Hdr.Obj.OffsetY = BoxOffset;
   mPasswordBox.MaxPasswordDots = (UINT8)(
                                          (mPasswordBox.Hdr.Obj.Width - EnterInternalOffset - (PASSWORD_FIRST_DOT_SPACE + PASSWORD_LAST_DOT_SPACE - PASSWORD_INTER_DOT_SPACE) * DrawContext->Scale) / (DotImage->Width + PASSWORD_INTER_DOT_SPACE * DrawContext->Scale)
@@ -824,15 +922,30 @@ PasswordViewInitialize (
 
   mPasswordEnter.Hdr.Obj.Width   = EnterImage->Width;
   mPasswordEnter.Hdr.Obj.Height  = EnterImage->Height;
-  mPasswordEnter.Hdr.Obj.OffsetX = mPasswordBox.Hdr.Obj.Width - PASSWORD_ENTER_INTERNAL_OFFSET * DrawContext->Scale;
+  mPasswordEnter.Hdr.Obj.OffsetX = CapsLockReserve + mPasswordBox.Hdr.Obj.Width - PASSWORD_ENTER_INTERNAL_OFFSET * DrawContext->Scale;
   mPasswordEnter.Hdr.Obj.OffsetY = EnterOffset;
   mPasswordEnter.ImageId         = ICON_ENTER;
   mPasswordEnter.ImageState      = ICON_TYPE_BASE;
 
-  mPasswordBoxContainer.Obj.Width   = BoxImage->Width + EnterImage->Width - PASSWORD_ENTER_INTERNAL_OFFSET * DrawContext->Scale;
+  mPasswordBoxContainer.Obj.Width   = CapsLockReserve + BoxImage->Width + EnterImage->Width - PASSWORD_ENTER_INTERNAL_OFFSET * DrawContext->Scale;
   mPasswordBoxContainer.Obj.Height  = MAX (BoxImage->Height, EnterImage->Height);
-  mPasswordBoxContainer.Obj.OffsetX = (DrawContext->Screen.Width - mPasswordBox.Hdr.Obj.Width) / 2;
+  mPasswordBoxContainer.Obj.OffsetX = (DrawContext->Screen.Width - mPasswordBox.Hdr.Obj.Width) / 2 - CapsLockReserve;
   mPasswordBoxContainer.Obj.OffsetY = mPasswordLock.Obj.OffsetY + mPasswordLock.Obj.Height + PASSWORD_BOX_SPACE * DrawContext->Scale - BoxOffset;
+
+  mCapsLockIndicator.Obj.Width   = MAX (CapsLockImage->Width, 1U);
+  mCapsLockIndicator.Obj.Height  = MAX (CapsLockImage->Height, 1U);
+  mCapsLockIndicator.Obj.OffsetX = 0;
+  mCapsLockIndicator.Obj.OffsetY = (mPasswordBoxContainer.Obj.Height - mCapsLockIndicator.Obj.Height) / 2;
+  mCapsLockIndicator.Obj.Opacity = 0xFF;
+
+  if (((mPointerContext != NULL) && GuiPointerIsAppleEventRevisionLatest (mPointerContext))) {
+    mCapsLockOn = GuiPointerIsCapsLockOn (mPointerContext);
+  } else {
+    mCapsLockOn = GuiKeyIsCapsLockOn (mKeyContext);
+  }
+
+  InitializeListHead (&mCapsLockAnimation.Link);
+  InsertHeadList (&DrawContext->Animations, &mCapsLockAnimation.Link);
 
   if (GuiContext->UsePasswordEaseIn) {
     //
