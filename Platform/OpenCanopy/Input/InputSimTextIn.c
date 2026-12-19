@@ -81,3 +81,52 @@ GuiKeyDestruct (
   ASSERT (Context != NULL);
   ZeroMem (Context, sizeof (*Context));
 }
+
+BOOLEAN
+GuiKeyIsCapsLockOn (
+  IN GUI_KEY_CONTEXT  *Context
+  )
+{
+  STATIC BOOLEAN  CapsLockOn   = FALSE;
+  STATIC BOOLEAN  CapsLockHeld = FALSE;
+
+  EFI_STATUS          Status;
+  BOOLEAN             Held;
+  APPLE_MODIFIER_MAP  Modifiers;
+  APPLE_KEY_CODE      KeyCodes[16];
+  UINTN               NumberOfKeyCodes;
+  UINTN               Index;
+
+  ASSERT (Context != NULL);
+  ASSERT (Context->Context != NULL);
+  ASSERT (Context->Context->HotKeyContext != NULL);
+  ASSERT (Context->Context->HotKeyContext->KeyMap != NULL);
+
+  Modifiers        = 0;
+  NumberOfKeyCodes = ARRAY_SIZE (KeyCodes);
+
+  Status = Context->Context->HotKeyContext->KeyMap->GetKeyStrokes (
+                                                      Context->Context->HotKeyContext->KeyMap,
+                                                      &Modifiers,
+                                                      &NumberOfKeyCodes,
+                                                      KeyCodes
+                                                      );
+  if (!EFI_ERROR (Status)) {
+    Held = FALSE;
+
+    for (Index = 0; Index < NumberOfKeyCodes; ++Index) {
+      if (KeyCodes[Index] == AppleHidUsbKbUsageKeyCLock) {
+        Held = TRUE;
+        break;
+      }
+    }
+
+    if (Held && !CapsLockHeld) {
+      CapsLockOn = !CapsLockOn;
+    }
+
+    CapsLockHeld = Held;
+  }
+
+  return CapsLockOn;
+}

@@ -69,6 +69,16 @@ GuiPointerReset (
   IN OUT GUI_POINTER_CONTEXT  *Context
   );
 
+BOOLEAN
+GuiPointerIsAppleEventRevisionLatest (
+  IN GUI_POINTER_CONTEXT  *Context
+  );
+
+BOOLEAN
+GuiPointerIsCapsLockOn (
+  IN GUI_POINTER_CONTEXT  *Context
+  );
+
 GUI_POINTER_CONTEXT *
 GuiPointerConstruct (
   IN UINT32  DefaultX,
@@ -92,6 +102,11 @@ VOID
 EFIAPI
 GuiKeyReset (
   IN OUT GUI_KEY_CONTEXT  *Context
+  );
+
+BOOLEAN
+GuiKeyIsCapsLockOn (
+  IN GUI_KEY_CONTEXT  *Context
   );
 
 BOOLEAN
