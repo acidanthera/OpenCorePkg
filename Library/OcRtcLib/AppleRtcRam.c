@@ -34,14 +34,15 @@ STATIC BOOLEAN   mEmulatedRtcStatus[APPLE_RTC_TOTAL_SIZE];
 STATIC
 EFI_STATUS
 SyncRtcRead (
-  IN UINT8  Address,
-  IN UINT8  *ValuePtr
+  IN  UINT8  Address,
+  OUT UINT8  *ValuePtr
   )
 {
   EFI_STATUS  Status;
 
   if (mEmulatedRtcStatus[Address]) {
-    return mEmulatedRtcArea[Address];
+    *ValuePtr = mEmulatedRtcArea[Address];
+    return EFI_SUCCESS;
   }
 
   Status = EfiAcquireLockOrFail (&mAppleRtcRamLock);
