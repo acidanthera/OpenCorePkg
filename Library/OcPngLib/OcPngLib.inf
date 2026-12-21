@@ -31,7 +31,7 @@
 [Sources]
   lodepng.c
   lodepng.h
-  OcPng.c
+  OcPngLib.c
 
 [Packages]
   MdePkg/MdePkg.dec
