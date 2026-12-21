@@ -30,12 +30,12 @@
   Ia32/Canary.nasm
   Ia32/GS.nasm         | MSFT
   Ia32/GS.nasm         | CLANGPDB
-  
+
 [Sources.X64]
   X64/Canary.nasm
   X64/GS.nasm          | MSFT
 
-[Sources.EBC, Sources.ARM, Sources.AARM64, Sources.RISCV64]
+[Sources.EBC, Sources.AARCH64, Sources.RISCV64]
   CanaryDummy.c
 
 [Packages]
