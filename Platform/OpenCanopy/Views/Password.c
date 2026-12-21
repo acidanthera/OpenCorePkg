@@ -20,7 +20,7 @@
 // less padding.
 //
 #define PASSWORD_LAST_DOT_SPACE   9U
-#define PASSWORD_INTER_DOT_SPACE  5U
+#define PASSWORD_INTER_DOT_SPACE  2U
 //
 // Offset the ENTER button is offset into the right end of the password prompt.
 //
