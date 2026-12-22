@@ -18,6 +18,7 @@ OpenCore Changelog
 - Added ChassisType and DeviceColors platform information configuration, thx @ilikesn0w
 - Added P-state based CPU and bus frequency detection for AMD processors
 - Fixed AppleRtcRam protocol implementation for 256 byte reads
+- Fixed AppleRtcRam reads from blacklisted addresses, thx @YangZhou91
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
