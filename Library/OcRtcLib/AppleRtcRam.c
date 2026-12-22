@@ -136,7 +136,7 @@ AppleRtcRamReadData (
   if (  (Buffer == NULL)
      || (BufferSize == 0)
      || (Address >= APPLE_RTC_TOTAL_SIZE)
-     || (BufferSize >= APPLE_RTC_TOTAL_SIZE)
+     || (BufferSize > APPLE_RTC_TOTAL_SIZE)
      || (Address + BufferSize > APPLE_RTC_TOTAL_SIZE))
   {
     return EFI_INVALID_PARAMETER;
