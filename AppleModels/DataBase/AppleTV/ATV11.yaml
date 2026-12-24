@@ -1,0 +1,75 @@
+BIOSVendor: "Apple Computer, Inc."
+BIOSVersion: "ATV11.88Z.00DA.B04.0912220919"
+BIOSLegacyVersion: "ATV11.88Z.00DA.B04.0912220919"
+BIOSReleaseDate: "12/22/2009"
+SystemManufacturer: "Apple Inc."
+SystemProductName: "AppleTV1,1"
+SystemVersion: "1.0"
+# Note, this one is used by macserial
+# FIXME: Check
+SystemSerialNumber: "00000000WH7"
+SystemSKUNumber: "System SKU #"
+SystemFamily: "AppleTV"
+BoardManufacturer: "Apple Inc."
+# This and similar ones can be an array itself, like this:
+# BoardProduct:
+#  "Mac-00BE6ED71E35EB86"
+#  "Mac-smthelse"
+BoardProduct: "Mac-F4228DC8"
+BoardVersion: "PVT"
+BoardAssetTag: "Base Board Asset Tag"
+BoardType: 0xA
+BoardLocationInChassis: "Part Component"
+ChassisManufacturer: "Apple Computer, Inc."
+ChassisType: 0x4
+ChassisVersion: "Mac-F4228DC8"
+ChassisAssetTag: "Asset Tag#"
+MemoryFormFactor: 0xD
+# FIXME: Check
+# REF: https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/AppleSmBios.h#L72
+ProcessorType:
+  - 0x0101
+# FIXME: Correct this one
+ProcessorBusSpeed:
+  - 12345
+# FIXME: check
+SmcGeneration: 1
+SmcPlatform:
+  - 0x6D
+  - 0x36
+  - 0x33
+  - 0x00
+  - 0x00
+  - 0x00
+  - 0x00
+  - 0x00
+# FIXME: check
+SmcEPCI: 0x78002
+OEMStrings: |-
+Specifications:
+  CPUCodename:
+    - "Dothan"
+  CPU:
+    - "Intel Pentium M @ 1.00 GHz"
+  GPU:
+    - "NVIDIA GeForce Go 7300"
+  RAM:
+    - "400 MHz DDR2 SDRAM"
+  SystemReportName:
+    - "Apple TV"
+  MarketingName:
+    - "Apple TV (1st generation)"
+# Note, first model code is used by macserial
+# FIXME: check
+AppleModelCode:
+  - "WH7"
+# Note, first board code is used by macserial
+# FIXME: check
+AppleBoardCode:
+  - "000"
+# Note, first year is used by macserial
+AppleModelYear:
+  - 2007
+MinimumOSVersion: "10.4.7"
+# FIXME: Check
+MaximumOSVersion: "10.4.7"
