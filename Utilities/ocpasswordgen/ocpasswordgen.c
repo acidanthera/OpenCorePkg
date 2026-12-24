@@ -62,7 +62,8 @@ ENTRY_POINT (
 
   printf ("Please enter your password: ");
 
-  for (PasswordLen = 0; PasswordLen < OC_PASSWORD_MAX_LEN; ++PasswordLen) {
+  PasswordLen = 0;
+  while (PasswordLen < OC_PASSWORD_MAX_LEN) {
     fflush (stdin);
     Char = getch ();
 
@@ -84,7 +85,7 @@ ENTRY_POINT (
       continue;
     }
 
-    Password[PasswordLen] = (UINT8)Char;
+    Password[PasswordLen++] = (UINT8)Char;
   }
 
   for (Index = 0; Index < ARRAY_SIZE (Salt); ++Index) {
