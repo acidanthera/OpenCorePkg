@@ -461,8 +461,8 @@ def action_guess(args):
 
     if len(supported) > 0:
         print(f'SUCCESS: MLB {mlb} looks supported for:')
-        for model in supported.items():
-            print(f'- {model}, up to {supported[model][0]}, default: {supported[model][1]}, latest: {supported[model][2]}')
+        for model, (maximum, default, latest) in supported.items():
+            print(f'- {model}, up to {maximum}, default: {default}, latest: {latest}')
         return 0
 
     print(f'UNKNOWN: Failed to determine supported models for MLB {mlb}!')
