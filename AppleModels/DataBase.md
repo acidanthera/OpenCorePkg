@@ -5,6 +5,8 @@ Non-x86 models are excluded.
 | Mac-model | DataBase |
 |:----------|:---------|
 ||
+AppleTV1,1 | [Yes](https://github.com/acidanthera/OpenCorePkg/blob/master/AppleModels/DataBase/AppleTV/ATV11.yaml)
+||
 MacPro1,1 | [Yes](https://github.com/acidanthera/OpenCorePkg/blob/master/AppleModels/DataBase/MacPro/MP11.yaml)
 MacPro2,1 | [Yes](https://github.com/acidanthera/OpenCorePkg/blob/master/AppleModels/DataBase/MacPro/MP21.yaml)
 MacPro3,1 | [Yes](https://github.com/acidanthera/OpenCorePkg/blob/master/AppleModels/DataBase/MacPro/MP31.yaml)

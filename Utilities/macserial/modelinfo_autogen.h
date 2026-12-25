@@ -6,6 +6,7 @@
 #include "macserial.h"
 
 typedef enum {
+  AppleTV1_1, // Intel Pentium M @ 1.00 GHz
   MacBook1_1, // Intel Core Duo T2400 @ 1.83 GHz
   MacBook10_1, // Intel Core m3-7Y32 @ 1.10 GHz
   MacBook2_1, // Intel Core 2 Duo T5600 @ 1.83 GHz
@@ -129,9 +130,10 @@ typedef enum {
   iMacPro1_1, // Intel Xeon W-2140B CPU @ 3.20 GHz
 } AppleModel;
 
-#define APPLE_MODEL_MAX 121
+#define APPLE_MODEL_MAX 122
 
 static PLATFORMDATA ApplePlatformData[] = {
+  { "AppleTV1,1", "00000000WH7" },
   { "MacBook1,1", "W80A041AU9B" },
   { "MacBook10,1", "C02TQHACHH27" },
   { "MacBook2,1", "W88A041AWGP" },
@@ -257,6 +259,7 @@ static PLATFORMDATA ApplePlatformData[] = {
 
 #define APPLE_MODEL_CODE_MAX 110
 static const char *AppleModelCode[][APPLE_MODEL_CODE_MAX] = {
+  /* AppleTV1,1     */ {"WH7"},
   /* MacBook1,1     */ {"U9B", "VWT", "VWU", "VWV", "VWR", "WBX", "WB9", "U9C", "U9E", "WBY", "WWT", "VWS", "VMN", "VMM", "WC0", "WC4", "U9D", "WBC", "WSB", "WE7", "WE9", "WE8", "W9N", "WBB", "WBK", "W9P", "W91", "W90", "WBV", "VXU", "VXV", "VTH", "VTJ", "WK7", "WBW", "WBG", "WBD", "WB7", "WWP"},
   /* MacBook10,1    */ {"HH27", "HH25", "J9XD", "JPXQ", "JPXN", "J64G", "J64J", "J65G", "J64H", "HH22", "HH23", "HH21", "HH26", "HH24", "HH28", "HH29", "HH2C", "HH2F", "HH2G", "HH2D", "HH2J", "HH2K", "HH2H", "JPXP", "JPXM", "N86D"},
   /* MacBook2,1     */ {"WGP", "YYW", "YQ8", "Z88", "ZA8", "YA3", "YRG", "YA9", "YA8", "ZCN", "ZBF", "YTL", "YTK", "YQ7", "YRJ", "YRK", "ZB7", "ZB2", "Z5V", "Z5W", "Z5Z", "Z5X", "Z5Y", "YX4", "YX5", "YRH", "ZA9", "YJK", "YJM", "ZAW", "ZAS", "ZAP", "ZAQ", "YJJ", "YJL", "YJN", "ZAZ", "ZAX", "ZAY", "ZAV", "ZAU", "Z60", "ZBG", "ZBE", "ZBB", "ZBA", "ZBK", "ZBJ", "ZBH", "ZB1", "ZB0", "ZB9", "ZB8", "YSK", "YSH", "YSM", "YSL", "YX2", "YA5", "YA4", "YA7", "YA6", "YA2", "YXZ", "YX1", "YSJ", "YY1", "YV8", "XKT", "X97", "Y9A", "X6H", "X6J", "XDX", "XE3", "XC5", "XAT", "Y6M", "WGM", "WGL", "WGK", "WGU", "WGQ", "WGN", "WGT", "WGS", "Y6L", "YCU", "X7X", "XE0", "XE1", "XE2", "XDN", "XDW", "XDV", "XDU", "XDT", "XDS", "XDR", "XDZ", "XDY", "X6L", "X98", "XHC", "XHB", "WVN", "X6K", "X6G", "XAR", "XMF"},
@@ -382,6 +385,7 @@ static const char *AppleModelCode[][APPLE_MODEL_CODE_MAX] = {
 
 #define APPLE_BOARD_CODE_MAX 128
 static const char *AppleBoardCode[][APPLE_BOARD_CODE_MAX] = {
+  /* AppleTV1,1     */ {"000"},
   /* MacBook1,1     */ {"V3G", "VZ0", "TYU", "VZ1", "VMC", "VZ2", "WXS", "WXW", "X0W", "X10", "WXR", "WXV", "X0V", "X0Y", "WXT", "WXU", "X0X", "X0Z"},
   /* MacBook10,1    */ {"HJ9L", "HJ9M", "HJ9N", "HJ9P", "HJ9W", "HJ9X", "HJ9Y", "HJC0", "HJC5", "HJC6", "HJC7", "HJC8", "HJ9G", "HJ9H", "HJ9J", "HJ9K", "HJ9Q", "HJ9R", "HJ9T", "HJ9V", "HJC1", "HJC2", "HJC3", "HJC4", "HJCL", "HJCM", "HJCN", "HJCP", "HJD5", "HJD6", "HJD7", "HJD8", "HJDQ", "HJDR", "HJDT", "HJDV", "HJCQ", "HJCR", "HJCT", "HJCV", "HJD9", "HJDC", "HJDD", "HJDF", "HJDW", "HJDX", "HJDY", "HJF0", "HJC9", "HJCC", "HJCD", "HJCF", "HJCW", "HJCX", "HJCY", "HJD0", "HJDG", "HJDH", "HJDJ", "HJDK", "HJCG", "HJCH", "HJCJ", "HJCK", "HJD1", "HJD2", "HJD3", "HJD4", "HJDL", "HJDM", "HJDN", "HJDP", "HJF9", "HJFC", "HJFD", "HJFF", "HJFW", "HJFX", "HJFY", "HJG0", "HJGG", "HJGH", "HJGJ", "HJGK", "HJFG", "HJFH", "HJFJ", "HJFK", "HJG1", "HJG2", "HJG3", "HJG4", "HJGL", "HJGM", "HJGN", "HJGP", "HJF1", "HJF2", "HJF3", "HJF4", "HJFL", "HJFM", "HJFN", "HJFP", "HJG5", "HJG6", "HJG7", "HJG8", "HJF5", "HJF6", "HJF7", "HJF8", "HJFQ", "HJFR", "HJFT", "HJFV", "HJG9", "HJGC", "HJGD", "HJGF"},
   /* MacBook2,1     */ {"WES", "WEV", "W6V", "WET", "WEU", "WEW"},
@@ -507,6 +511,7 @@ static const char *AppleBoardCode[][APPLE_BOARD_CODE_MAX] = {
 
 #define APPLE_MODEL_YEAR_MAX 7
 static uint32_t AppleModelYear[][APPLE_MODEL_YEAR_MAX] = {
+  /* AppleTV1,1     */ {2007},
   /* MacBook1,1     */ {2006},
   /* MacBook10,1    */ {2017, 2018, 2019},
   /* MacBook2,1     */ {2006, 2007},
@@ -631,6 +636,7 @@ static uint32_t AppleModelYear[][APPLE_MODEL_YEAR_MAX] = {
 };
 
 static uint32_t ApplePreferredModelYear[] = {
+  /* AppleTV1,1     */ 0,
   /* MacBook1,1     */ 0,
   /* MacBook10,1    */ 0,
   /* MacBook2,1     */ 0,
