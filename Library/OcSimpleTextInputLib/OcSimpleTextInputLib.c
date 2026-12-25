@@ -397,13 +397,15 @@ STATIC
 EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL *
 InternalOcSimpleTextInputExInstallProtocol (
   IN BOOLEAN               Reinstall,
-  IN APPLE_EVENT_PROTOCOL  *AppleEvent OPTIONAL
+  IN APPLE_EVENT_PROTOCOL  *AppleEvent
   )
 {
   EFI_STATUS                         Status;
   APPLE_KEY_MAP_AGGREGATOR_PROTOCOL  *KeyMapAggregator;
   EFI_SIMPLE_TEXT_INPUT_PROTOCOL     *TextIn;
   EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL  *Existing;
+
+  ASSERT (AppleEvent != NULL);
 
   if (!Reinstall) {
     Status = OcHandleProtocolFallback (gST->ConsoleInHandle, &gEfiSimpleTextInputExProtocolGuid, (VOID **)&Existing);
@@ -422,14 +424,6 @@ InternalOcSimpleTextInputExInstallProtocol (
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_WARN, "OCSTI: Unable to find AppleKeyMapAggregator protocol instance\n"));
     return NULL;
-  }
-
-  if (AppleEvent == NULL) {
-    Status = OcHandleProtocolFallback (gST->ConsoleInHandle, &gAppleEventProtocolGuid, (VOID **)&AppleEvent);
-    if (EFI_ERROR (Status)) {
-      DEBUG ((DEBUG_WARN, "OCSTI: Unable to find AppleEvent protocol instance\n"));
-      return NULL;
-    }
   }
 
   ZeroMem (&mOcInExContext, sizeof (mOcInExContext));
@@ -497,11 +491,23 @@ InternalOcInExAppleEventNotify (
   IN VOID       *Context
   )
 {
-  BOOLEAN  Reinstall;
+  EFI_STATUS            Status;
+  APPLE_EVENT_PROTOCOL  *AppleEvent;
+  BOOLEAN               Reinstall;
+
+  Status = OcHandleProtocolFallback (gST->ConsoleInHandle, &gAppleEventProtocolGuid, (VOID **)&AppleEvent);
+  if (EFI_ERROR (Status)) {
+    //
+    // EfiCreateProtocolNotifyEvent signals once on creation,
+    // when AppleEvent is not installed yet.
+    //
+    return;
+  }
+
+  gBS->CloseEvent (Event);
 
   Reinstall = (BOOLEAN)(UINTN)Context;
-
-  InternalOcSimpleTextInputExInstallProtocol (Reinstall, NULL);
+  InternalOcSimpleTextInputExInstallProtocol (Reinstall, AppleEvent);
 }
 
 EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL *
