@@ -21,6 +21,7 @@ OpenCore Changelog
 - Fixed AppleRtcRam reads from blacklisted addresses, thx @YangZhou91
 - Updated lodepng png image decoding engine to 20261207 version, thx @ilikesn0w
 - Added AppleTV1,1 Mac model support, thx @ilikesn0w
+- Fixed backspace on password input in ocpasswordgen utility, thx @NotAFlightRisk
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
