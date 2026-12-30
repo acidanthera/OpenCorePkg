@@ -1042,6 +1042,10 @@ OcMiscBoot (
     }
   }
 
+  //
+  // Some firmwares may reboot system after inaction in picker.
+  //
+  gBS->SetWatchdogTimer (0, 0, 0, NULL);
   Status = OcRunBootPicker (Context);
 
   if (EFI_ERROR (Status)) {
