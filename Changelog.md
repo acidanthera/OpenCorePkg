@@ -19,6 +19,8 @@ OpenCore Changelog
 - Added P-state based CPU and bus frequency detection for AMD processors
 - Fixed AppleRtcRam protocol implementation for 256 byte reads
 - Fixed AppleRtcRam reads from blacklisted addresses, thx @YangZhou91
+- Updated lodepng png image decoding engine to 20261207 version, thx @ilikesn0w
+- Added AppleTV1,1 Mac model support, thx @ilikesn0w
 
 #### v1.0.8
 - Fixed macrecovery utility on Windows, thx @pzhlkj6612
