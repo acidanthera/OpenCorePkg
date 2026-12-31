@@ -359,6 +359,7 @@ typedef UINT8 SMC_DATA_SIZE;
 #define SMC_KEY_BRSC  SMC_MAKE_KEY ('B', 'R', 'S', 'C')
 #define SMC_KEY_MSLD  SMC_MAKE_KEY ('M', 'S', 'L', 'D')
 #define SMC_KEY_BATP  SMC_MAKE_KEY ('B', 'A', 'T', 'P')
+#define SMC_KEY_BBIF  SMC_MAKE_KEY ('B', 'B', 'I', 'F')
 #define SMC_KEY_BBIN  SMC_MAKE_KEY ('B', 'B', 'I', 'N')
 
 typedef UINT32 SMC_KEY;
