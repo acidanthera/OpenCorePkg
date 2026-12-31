@@ -61,4 +61,13 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
 #define APPLE_SYSTEM_VERSION_FILE_NAME  \
   L"\\System\\Library\\CoreServices\\SystemVersion.plist"
 
+//
+// Common Apple Firmware Extension file path.
+// Apple uses it to provide frequently updated components
+// without full firmware update.
+// TODO: Recheck extension purpose.
+//
+#define APPLE_FIRMWARE_EXTENSION_FILE_NAME \
+  L"\\EFI\\APPLE\\EXTENSIONS\\Firmware.scap"
+
 #endif // APPLE_MAC_EFI_SPEC_H
