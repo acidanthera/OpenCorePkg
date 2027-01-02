@@ -87,9 +87,10 @@ OcForgeUefiSupport (
 
   DEBUG ((
     DEBUG_INFO,
-    "OCDM: Found 0x%X/0x%X UEFI version (%u bytes, %u %a to %u) gST %p gBS %p gBS->CreateEventEx %p &gBS %p\n",
+    "OCDM: Found 0x%X/0x%X UEFI version from %s (%u bytes, %u %a to %u) gST %p gBS %p gBS->CreateEventEx %p &gBS %p\n",
     gST->Hdr.Revision,
     gBS->Hdr.Revision,
+    gST->FirmwareVendor,
     gBS->Hdr.HeaderSize,
     Forge,
     Trash ? "trashing" : "rebuilding",
