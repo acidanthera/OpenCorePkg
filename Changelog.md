@@ -1,5 +1,8 @@
 OpenCore Changelog
 ==================
+#### v1.1.0
+- Fixed macrecovery crashing when listing Mac models, thx @NotAFlightRisk
+
 #### v1.0.9
 - Made pressed buttons darker instead of highlighting them in OpenCanopy, thx @ilikesn0w
 - Added minor configuration sample improvements, thx @ilikesn0w
